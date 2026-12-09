@@ -338,3 +338,19 @@ itself for an outbound link to a newer post.
 | 9248-2026-09-16-C | focuskw|tags|alt | 28d | 2026-09-17–2026-10-14 | 9 / 0 / 0.00% / 7.0 | **inconclusive** | impression floor: base 0 / after 9 |
 
 Controls: site-wide + same-category un-optimized cohort median (GSC page-level; impressions compared per-day because some ledger baselines span 90 days). Page-level metrics only; keyphrase-filtered rows not pulled. Verdict bands (±0.5pp CTR / ±0.5 pos / ±25pp impressions) are calibration guesses.
+
+### 2026-12-10 — checkpoint 56d (`9248-2026-09-16`)
+**Shipped?** Intro text is present on the live page.
+**Window measured:** 2026-09-17 – 2026-11-11
+**Page:** impr 0 → 53 · clicks 0 → 0 · CTR 0.0% → 0.0% · pos – → 8.8 (before = 28 days before the change)
+**Control:** site-wide impressions +27%, position -0.59 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 0 / after 53; control site-wide only (no cohort member cleared the floor).
+
+### 2026-12-10 — checkpoint 56d (`9248-2026-09-16-D`)
+**Shipped?** Intro text is present on the live page.
+**Window measured:** 2026-09-17 – 2026-11-11
+**Page:** impr 0 → 53 · clicks 0 → 0 · CTR 0.0% → 0.0% · pos – → 8.8 (before = 28 days before the change)
+**Control:** site-wide impressions +27%, position -0.59 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 0 / after 53; control site-wide only (no cohort member cleared the floor).

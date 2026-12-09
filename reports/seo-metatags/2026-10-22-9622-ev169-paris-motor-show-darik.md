@@ -30,3 +30,13 @@ title `Paris Motor Show 2026 и Car Life по Дарик` (41+19) · metadesc `P
 
 ### Applied 2026-10-22 (all three groups approved)
 - [x] Content (1 outbound link to EV81/5742) + metatags + tag [74] written in one call; backup reports/yoast-meta-backup/9622-2026-10-22.csv (empty before). Baseline: 0 impressions (post 9 days old). Verify 2026-11-19 / 2026-12-17.
+
+## Verification
+
+### 2026-12-10 — checkpoint 28d (`9622-2026-10-22-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-10-23 – 2026-11-19
+**Page:** impr 2 → 16 · clicks 0 → 1 · CTR 0.0% → 6.2% · pos 3.0 → 7.8 (before = 28 days before the change)
+**Control:** site-wide impressions -12%, position -0.10 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 2 / after 16; ledger base_impr 0 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).

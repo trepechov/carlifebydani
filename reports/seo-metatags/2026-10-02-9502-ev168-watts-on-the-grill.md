@@ -233,3 +233,29 @@ Skipped: Tesla (4, 63 posts — saturated hub), XPeng (432, row 3 not top-3), BM
 **Body:** ¶3 rewritten (49 → 70 words; prose total 184) to name stories 2–3; ¶1, ¶2, the embed and both links (9441-era Watts page, 9486) unchanged. Verified live: embed intact, 3 paragraphs, 2 links, 0 `/tag/` links in body.
 **Secondary phrases (now tag-aligned):** `Rivian R2`, `Tesla Supercharger`, `електрически камиони`.
 **Not done:** a link from the trucks sentence to eActros article 9690 — it is *newer* than this episode; skipped per the new→old rule.
+
+## Verification
+
+### 2026-12-10 — checkpoint 56d (`9502-2026-10-02`)
+**Shipped?** Intro text is present on the live page.
+**Window measured:** 2026-10-03 – 2026-11-27
+**Page:** impr 1 → 9 · clicks 0 → 2 · CTR 0.0% → 22.2% · pos 2.0 → 7.8 (before = 28 days before the change)
+**Control:** site-wide impressions +6%, position -0.30 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 1 / after 9; ledger base_impr 0 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).
+
+### 2026-12-10 — checkpoint 28d (`9502-2026-11-04-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-11-05 – 2026-12-02
+**Page:** impr 5 → 2 · clicks 2 → 0 · CTR 40.0% → 0.0% · pos 4.6 → 14.0 (before = 28 days before the change)
+**Control:** site-wide impressions -31%, position +0.08 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 5 / after 2; ledger base_impr 0 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).
+
+### 2026-12-10 — checkpoint 28d (`9502-2026-11-04-C-b`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-11-05 – 2026-12-02
+**Page:** impr 5 → 2 · clicks 2 → 0 · CTR 40.0% → 0.0% · pos 4.6 → 14.0 (before = 28 days before the change)
+**Control:** site-wide impressions -31%, position +0.08 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 5 / after 2; ledger base_impr 0 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).

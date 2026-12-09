@@ -319,3 +319,11 @@ content to be crawled/indexed.
 | 9447-2026-09-09-C | title|metadesc|focuskw|tags|alt|inbound | 28d | 2026-09-10–2026-10-07 | 2 / 0 / 0.00% / 6.0 | **inconclusive** | impression floor: base 0 / after 2 |
 
 Controls: site-wide + same-category un-optimized cohort median (GSC page-level; impressions compared per-day because some ledger baselines span 90 days). Page-level metrics only; keyphrase-filtered rows not pulled. Verdict bands (±0.5pp CTR / ±0.5 pos / ±25pp impressions) are calibration guesses.
+
+### 2026-12-10 — checkpoint 56d (`9447-2026-09-09`)
+**Shipped?** Intro text is present on the live page.
+**Window measured:** 2026-09-10 – 2026-11-04
+**Page:** impr 0 → 8 · clicks 0 → 0 · CTR 0.0% → 0.0% · pos – → 9.6 (before = 28 days before the change)
+**Control:** site-wide impressions +22%, position -0.40 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 0 / after 8; control site-wide only (no cohort member cleared the floor).

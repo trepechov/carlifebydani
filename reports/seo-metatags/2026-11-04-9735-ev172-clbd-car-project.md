@@ -146,3 +146,21 @@ _Written by `seo-article-apply`._
 ## Tag revision — 2026-11-04 (new tag rule, user request)
 Tags `[141, 371]` → `[141 Stellantis, 456 Leapmotor (NEW), 320 CLBD, 457 CLBD Car Project (NEW), 371 CoffeeDay, 361 EX60, 374 ПроКредит Банк, 154 Gigacharger]`. No body change — every tag is already named in ¶1–¶3.
 Prices (BG/mo): leapmotor 2,900 · stellantis 1,300 · volvo ex60 720 · `clbd car project` series (no demand data). Top-3 CSV: story 0 (Stellantis/Leapmotor) discussed ≈5464 s → tagged; story 1 (FPC cell contact, garbled on air) and story 2 (Zeekr 7X, not discussed) → no tags. Skipped: eACTROS (451, 10/mo), Zeekr, Smart (row 3).
+
+## Verification
+
+### 2026-12-10 — checkpoint 28d (`9735-2026-11-04-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-11-05 – 2026-12-02
+**Page:** impr 0 → 32 · clicks 0 → 3 · CTR 0.0% → 9.4% · pos – → 3.4 (before = 28 days before the change)
+**Control:** site-wide impressions -31%, position +0.08 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 0 / after 32; control site-wide only (no cohort member cleared the floor).
+
+### 2026-12-10 — checkpoint 28d (`9735-2026-11-04-C-b`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-11-05 – 2026-12-02
+**Page:** impr 0 → 32 · clicks 0 → 3 · CTR 0.0% → 9.4% · pos – → 3.4 (before = 28 days before the change)
+**Control:** site-wide impressions -31%, position +0.08 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 0 / after 32; control site-wide only (no cohort member cleared the floor).

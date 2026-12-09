@@ -31,3 +31,13 @@ title `Електрически автобус Габрово – София` (3
 
 ### Applied 2026-10-22 (both groups approved)
 - [x] Content + metatags written in one call; backup reports/yoast-meta-backup/7472-2026-10-22.csv (empty before). No tags, no links. Baseline ~20 impr / 1 click / pos 5.8 (90d, URL-level estimate). Verify 2026-11-19 / 2026-12-17.
+
+## Verification
+
+### 2026-12-10 — checkpoint 28d (`7472-2026-10-22-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-10-23 – 2026-11-19
+**Page:** impr 41 → 85 · clicks 2 → 1 · CTR 4.9% → 1.2% · pos 7.0 → 6.6 (before = 28 days before the change)
+**Control:** site-wide impressions -12%, position -0.10 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 41 / after 85; ledger base_impr 20 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).

@@ -54,3 +54,13 @@ Tags: unchanged `[323, 84, 58, 57, 313]`. Alt/images: none. Inbound: none propos
 - [x] Metatags written and verified live (title, meta description). Backup: `reports/yoast-meta-backup/5574-2026-10-22.csv` (all empty before).
 - Tags unchanged. EVN72 (5446) added to `docs/SEO_BACKLINK_TARGETS_TODO.md`.
 - Measurement: baseline 0 impressions. Verify metatags 2026-11-19, content 2026-12-17.
+
+## Verification
+
+### 2026-12-10 — checkpoint 28d (`5574-2026-10-22-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-10-23 – 2026-11-19
+**Page:** impr 5 → 4 · clicks 0 → 0 · CTR 0.0% → 0.0% · pos 5.8 → 5.2 (before = 28 days before the change)
+**Control:** site-wide impressions -12%, position -0.10 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 5 / after 4; ledger base_impr 0 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).

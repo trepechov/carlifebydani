@@ -30,3 +30,13 @@ title `Електрическо Ferrari Luce срещу Mercedes AMG` (see lengt
 
 ### Applied 2026-10-22 (both groups approved)
 - [x] Content + metatags written in one call; backup reports/yoast-meta-backup/8721-2026-10-22.csv (empty before). Tags unchanged, no links. Baseline 3 impressions, pos 1.0 (90d). Verify 2026-11-19 / 2026-12-17.
+
+## Verification
+
+### 2026-12-10 — checkpoint 28d (`8721-2026-10-22-C`)
+**Shipped?** Live title matches this report; description matches apart from any CTA added at apply time.
+**Window measured:** 2026-10-23 – 2026-11-19
+**Page:** impr 2 → 29 · clicks 0 → 1 · CTR 0.0% → 3.4% · pos 1.0 → 7.9 (before = 28 days before the change)
+**Control:** site-wide impressions -12%, position -0.10 · cohort: none cleared the floor
+**Verdict:** inconclusive
+impression floor: measured base 2 / after 29; ledger base_impr 3 differs from the measured 28d window; control site-wide only (no cohort member cleared the floor).
