@@ -127,3 +127,5 @@ impressions first) unless something else is more urgent. When a row ships:
 - [ ] **6508** — #EV95 Как се чупи теглича на Cybertruck? (ev-news) — gained an outbound link from EV160 (9220) Phase B, 2026-11-04. Not yet optimized (no ledger row).
 - [x] **9912** — VW ID.Cross: какво крие MEB+ под купето (publications) — optimized 2026-11-25 (ledger 9912-2026-11-25-C). The EV175 (9946) link to it was removed the same day (EV175 predates the article).
 - [ ] **1404** — MEB и MEB+ платформата на Volkswagen Group (publications, 2024) — gained an outbound link from 9912, 2026-11-25. Not yet optimized (no ledger row); GSC pull pending.
+- [ ] **7885** — #EV129 Ще има ли Коледно парти на канала? (ev-news) — gained an outbound link from EV177 (10003) Phase B, 2026-12-09. Not yet optimized (no ledger row); GSC pull pending.
+- [ ] **8396** — #EV148 WATTS ON THE GRILL 2026 (ev-news) — gained an outbound link from EV177 (10003) Phase B, 2026-12-09. Not yet optimized (no ledger row); GSC pull pending.
