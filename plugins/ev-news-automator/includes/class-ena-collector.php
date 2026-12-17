@@ -203,8 +203,8 @@ class ENA_Collector {
      * Single source of truth shared by run() and add_manual() so every row — automatic or manual —
      * carries the same shape and the same off_topic/tags/region signals.
      *
-     * upvote/downvote/clicks are real GA4-backed counters seeded at 0 on insert and updated by the
-     * GA4 sync. added_date is written by the storage adapter automatically.
+     * upvote/downvote/clicks are real counters seeded at 0 on insert and updated from the
+     * local ENA_Votes table on every run. added_date is written by the storage adapter automatically.
      * off_topic is stored as human-readable "yes"/"no" (yes = NOT about EVs) so the sheet stays
      * scannable during the observation phase; tags are joined into one comma-separated Bulgarian string.
      */

@@ -39,6 +39,9 @@ function wpdocs_carlifebydani_scripts()
     wp_enqueue_script('cookieconsent-init', get_stylesheet_directory_uri() . '/js/cookieconsent.init.js', ['cookieconsent'], $theme_version, ['strategy' => 'defer', 'in_footer' => true]);
     wp_enqueue_script('ev-news-tracking', get_stylesheet_directory_uri() . '/js/ev-news-tracking.js', [], $theme_version, ['strategy' => 'defer', 'in_footer' => true]);
     wp_enqueue_script('ev-news-voting', get_stylesheet_directory_uri() . '/js/ev-news-voting.js', [], $theme_version, ['strategy' => 'defer', 'in_footer' => true]);
+    // REST root for the first-party vote/click endpoints (EV News Automator ≥ 1.4.0, ENA_Votes).
+    // Printed once, before the first of the two scripts that read it.
+    wp_add_inline_script('ev-news-tracking', 'window.enaVotes=' . wp_json_encode(['root' => esc_url_raw(rest_url('ena/v1/'))]) . ';', 'before');
     wp_enqueue_script('ogimageloader-init', get_stylesheet_directory_uri() . '/js/ogimageloader.init.js', ['jquery'], $theme_version, ['strategy' => 'defer']);
     wp_localize_script('ogimageloader-init', 'ogProxy', [
         'ajaxUrl' => admin_url('admin-ajax.php'),

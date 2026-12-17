@@ -33,7 +33,7 @@ $data_id      = esc_attr( $article['id'] ?? md5( $article['link'] ?? '' ) );
            the cell to match the content column height (object-cover fills it). */ ?>
     <a href="<?php echo $link; ?>" target="_blank" rel="nofollow"
        class="relative block aspect-video overflow-hidden bg-black sm:aspect-auto"
-       data-ev-news-article data-title="<?php echo $data_title; ?>" data-url="<?php echo $data_url; ?>">
+       data-ev-news-article data-article-id="<?php echo $data_id; ?>" data-title="<?php echo $data_title; ?>" data-url="<?php echo $data_url; ?>">
         <div class="overlay bg-to-solidgray-gradient-post opacity-0 group-hover:opacity-100 sm:hidden"></div>
         <img src="<?php echo get_stylesheet_directory_uri(); ?>/images/noimage-640x360.jpg" alt=""
              class="absolute inset-0 w-full h-full object-cover">
@@ -58,7 +58,8 @@ $data_id      = esc_attr( $article['id'] ?? md5( $article['link'] ?? '' ) );
             <svg class="icon text-brand-red" style="font-size:20px"><title>Нова статия</title><use href="#icon-fiber-new"/></svg>
             <?php endif; ?>
 
-            <?php /* Vote buttons — always rendered (clickable at 0); cookie state applied by ev-news-voting.js */ ?>
+            <?php /* Vote buttons — always rendered (clickable at 0). Counts below are the feed snapshot;
+                     ev-news-voting.js replaces them with live counts + this visitor's votes on load. */ ?>
             <button type="button"
                     class="relative rounded-full border w-7 h-7 flex items-center justify-center bg-brand-solidgrey border-brand-green flex-shrink-0 transition-colors duration-300 disabled:cursor-not-allowed ml-auto"
                     data-ev-news-upvote data-article-id="<?php echo $data_id; ?>" data-article-url="<?php echo $data_url; ?>" data-title="<?php echo $data_title; ?>"
@@ -79,7 +80,7 @@ $data_id      = esc_attr( $article['id'] ?? md5( $article['link'] ?? '' ) );
         <h3 class="mt-0 mb-2">
             <a href="<?php echo $link; ?>" target="_blank" rel="nofollow"
                class="text-base/6 font-bold line-clamp-2 group-hover:text-brand-red link-transition sm:text-lg/6"
-               data-ev-news-article data-title="<?php echo $data_title; ?>" data-url="<?php echo $data_url; ?>"><?php echo $title; ?></a>
+               data-ev-news-article data-article-id="<?php echo $data_id; ?>" data-title="<?php echo $data_title; ?>" data-url="<?php echo $data_url; ?>"><?php echo $title; ?></a>
         </h3>
 
         <?php /* Description */ ?>

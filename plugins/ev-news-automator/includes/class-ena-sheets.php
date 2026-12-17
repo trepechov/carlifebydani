@@ -8,9 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 //   Tab names use DD.MM.YYYY format (e.g. "16.06.2026").
 //   Columns per tab: title | description | link | author | upvote | downvote | clicks | added_date
 //                     | pub_date | off_topic | tags | region
-//   upvote (col E) / downvote (col F) — real GA4-synced vote counts; written as 0 on append,
-//   updated by ENA_Analytics from the ev_news_upvote / ev_news_downvote GA4 events.
-//   clicks (col G) — GA4 click count; written as 0 on append, updated daily by ENA_Analytics.
+//   upvote (col E) / downvote (col F) — vote counts; written as 0 on append, then copied
+//   from the local ENA_Votes table by ENA_Cron::refresh_engagement() on every run.
+//   clicks (col G) — unique clickers; same source and cadence as E/F.
 //   added_date (col H) — Y-m-d date the row was appended; written by the adapter, never changed.
 //   pub_date (col I) — Y-m-d original publication date (from the source), or '' if unknown.
 //   off_topic (col J) — "yes"/"no" EV-irrelevance flag derived from ENA_OpenRouter::analyze()
@@ -54,7 +54,7 @@ class ENA_Sheets {
      * Returns assoc arrays with keys: title, description, link, author, upvote, downvote,
      * clicks, added_date, session_date.
      * session_date is parsed from the tab name (DD.MM.YYYY → Y-m-d), not a real column.
-     * upvote/downvote/clicks are real GA4-synced vote counts, cast to int.
+     * upvote/downvote/clicks are vote/click counts (copied from ENA_Votes), cast to int.
      * Backward compat: missing upvote/downvote/clicks → 0; missing col H → added_date=session_date.
      */
     public function read_data_rows( ?string $sheet_name = null ): array|WP_Error {

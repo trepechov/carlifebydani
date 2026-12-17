@@ -7,7 +7,7 @@ class ENA_Podcast {
     private const REQUEST_DELAY_SECONDS = 2;
 
     private ENA_Sheets     $storage;
-    private ENA_Analytics  $analytics;
+    private ENA_Votes      $votes;
     private ENA_OpenRouter $openrouter;
     private ENA_Scraper    $scraper;
     private ENA_Docs       $docs;
@@ -16,7 +16,7 @@ class ENA_Podcast {
 
     public function __construct(
         ENA_Sheets     $storage,
-        ENA_Analytics  $analytics,
+        ENA_Votes      $votes,
         ENA_OpenRouter $openrouter,
         ENA_Scraper    $scraper,
         ENA_Docs       $docs,
@@ -24,7 +24,7 @@ class ENA_Podcast {
         ENA_Settings   $settings
     ) {
         $this->storage    = $storage;
-        $this->analytics  = $analytics;
+        $this->votes      = $votes;
         $this->openrouter = $openrouter;
         $this->scraper    = $scraper;
         $this->docs       = $docs;
@@ -41,10 +41,10 @@ class ENA_Podcast {
         $source = ENA_Cron::podcast_source_tab_name();
         $this->logger->step( 'podcast_source', 'ok', "reading session tab: {$source}" );
 
-        // Steps 1–2: refresh GA4 clicks/votes and physically re-sort the sheet —
+        // Steps 1–2: copy local clicks/votes (ENA_Votes) into the sheet and physically re-sort it —
         // identical to the collection pipeline (ENA_Cron::run_pipeline()) — so the
         // script is always built from the exact same order the spreadsheet ends up in.
-        ENA_Cron::refresh_analytics( $this->storage, $this->analytics, $this->logger, $source );
+        ENA_Cron::refresh_engagement( $this->storage, $this->votes, $this->logger, $source );
         $sort_result = ENA_Cron::sort_sheet( $this->storage, $this->logger, $source );
         if ( is_wp_error( $sort_result ) ) {
             $this->logger->log( 'podcast', 'error', $sort_result->get_error_message() );
