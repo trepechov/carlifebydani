@@ -189,6 +189,18 @@ class ENA_Ajax {
         ignore_user_abort( true );
         set_time_limit( 0 );
 
+        // Release the HTTP request before the long run, as wp-cron.php does. Nobody reads
+        // this response (dispatch() fires it non-blocking; the dashboard polls job status),
+        // and while the FastCGI request stays open the host's PHP-FPM
+        // request_terminate_timeout (~2 min on production) kills the worker mid-run —
+        // set_time_limit() can't lift that. FPM doesn't enforce it once the request is
+        // finished, which is why scheduled cron runs last 20+ minutes on the same host.
+        if ( function_exists( 'fastcgi_finish_request' ) ) {
+            fastcgi_finish_request();
+        } elseif ( function_exists( 'litespeed_finish_request' ) ) {
+            litespeed_finish_request();
+        }
+
         $plugin = ENA_Plugin::instance();
         $plugin->logger->begin_run( 'background', $type );
 
