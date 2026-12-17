@@ -1,87 +1,64 @@
-// EV News Feed vote buttons — first-party cookie state + optimistic DOM math + GA4 events.
-// Backend GA4→Sheets sync (ENA_Analytics) aggregates the ev_news_upvote / ev_news_downvote
-// events keyed on article_url (truncated to 100 chars, matching the click-tracking pattern).
+// EV News Feed vote buttons — counted on our own server (EV News Automator, ENA_Votes REST API).
 //
-// Cookie structure per article (new format):
-//   { current: 'up'|'down'|null, fired: { up: bool, down: bool } }
+// Counts and "which way did I vote" both come from the server, so they're real time, can't be
+// blocked by ad blockers, and survive Safari's 7-day cap on script-set cookies: the only
+// client state is the server-set HttpOnly voter cookie (ena_vid), which JS never touches.
 //
-// GA4 events are fired at most once per direction per article, regardless of how many times
-// the user switches between upvote and downvote. The `fired` map tracks this independently
-// of `current` (the active UI selection).
+//   page load → GET  {root}votes?ids=…   → live counts + this visitor's votes
+//   click     → POST {root}vote {id,dir} → optimistic UI, reconciled with the response
 //
-// Backward compat: old entries stored as plain string 'up'|'down' are migrated on read.
+// GA4 events (ev_news_upvote / ev_news_downvote) are still pushed to dataLayer for reporting,
+// but nothing reads them back any more.
 
 (function () {
-    var COOKIE_NAME = 'ev_news_votes';
-    var COOKIE_DAYS = 365;
+    var ROOT = (window.enaVotes && window.enaVotes.root) || '/wp-json/ena/v1/';
+    // Pre-1.4.0 client-side vote cookies — no longer used, removed on the next feed visit.
+    var LEGACY_COOKIES = ['ev_news_v', 'ev_news_votes'];
 
-    function readVotes() {
-        var match = document.cookie.match(/(?:^|;\s*)ev_news_votes=([^;]*)/);
-        if (!match) return {};
-        try {
-            var parsed = JSON.parse(decodeURIComponent(match[1]));
-            return (parsed && typeof parsed === 'object') ? parsed : {};
-        } catch (err) {
-            return {};
-        }
-    }
-
-    function writeVotes(votes) {
-        var expires = new Date(Date.now() + COOKIE_DAYS * 864e5).toUTCString();
-        document.cookie = COOKIE_NAME + '=' + encodeURIComponent(JSON.stringify(votes)) +
-            '; path=/; expires=' + expires + '; SameSite=Lax';
-    }
-
-    // Normalises old string entries ('up'|'down') to the new object shape.
-    function getEntry(votes, articleId) {
-        var raw = votes[articleId];
-        if (!raw) return null;
-        if (typeof raw === 'string') {
-            var migrated = { current: raw, fired: {} };
-            migrated.fired[raw] = true;
-            return migrated;
-        }
-        if (!raw.fired) raw.fired = {};
-        return raw;
+    function upButtons() {
+        return document.querySelectorAll('[data-ev-news-upvote][data-article-id]');
     }
 
     function buttons(articleId, dir) {
         var attr = dir === 'up' ? 'data-ev-news-upvote' : 'data-ev-news-downvote';
-        return document.querySelectorAll('[' + attr + '][data-article-id="' + cssEscape(articleId) + '"]');
+        return document.querySelectorAll('[' + attr + '][data-article-id="' + articleId + '"]');
     }
 
-    function cssEscape(value) {
-        if (window.CSS && CSS.escape) return CSS.escape(value);
-        return String(value).replace(/["\\]/g, '\\$&');
+    // Fills the button circle solid + disables it (voted) or restores the default grey.
+    function setVoted(btn, voted) {
+        var solidClass = btn.hasAttribute('data-ev-news-upvote') ? 'bg-brand-green' : 'bg-brand-red';
+        btn.disabled = voted;
+        btn.classList.toggle(solidClass, voted);
+        btn.classList.toggle('bg-brand-solidgrey', !voted);
     }
 
-    function setDisabled(btn, disabled) {
-        btn.disabled = disabled;
+    function setCount(articleId, dir, value) {
+        buttons(articleId, dir).forEach(function (btn) {
+            var span = btn.querySelector('[data-vote-count="' + dir + '"]');
+            if (span) span.textContent = Math.max(0, value | 0);
+        });
     }
 
-    // Fills the button circle solid (voted) or restores the default grey background.
-    function setVotedVisual(btn, voted) {
-        var isUp = btn.hasAttribute('data-ev-news-upvote');
-        var solidClass = isUp ? 'bg-brand-green' : 'bg-brand-red';
-        if (voted) {
-            btn.classList.remove('bg-brand-solidgrey');
-            btn.classList.add(solidClass);
-        } else {
-            btn.classList.remove(solidClass);
-            btn.classList.add('bg-brand-solidgrey');
-        }
+    function getCount(articleId, dir) {
+        var btn = buttons(articleId, dir)[0];
+        var span = btn && btn.querySelector('[data-vote-count="' + dir + '"]');
+        return span ? parseInt(span.textContent, 10) || 0 : 0;
     }
 
-    function countSpan(btn) {
-        var dir = btn.hasAttribute('data-ev-news-upvote') ? 'up' : 'down';
-        return btn.querySelector('[data-vote-count="' + dir + '"]');
+    function currentVote(articleId) {
+        var up = buttons(articleId, 'up')[0];
+        var down = buttons(articleId, 'down')[0];
+        if (up && up.disabled) return 'up';
+        if (down && down.disabled) return 'down';
+        return null;
     }
 
-    function bump(btn, delta) {
-        var span = countSpan(btn);
-        if (!span) return;
-        var current = parseInt(span.textContent, 10) || 0;
-        span.textContent = Math.max(0, current + delta);
+    // Applies one article's state: counts {up, down} and the visitor's vote ('up'|'down'|null).
+    function render(articleId, up, down, mine) {
+        setCount(articleId, 'up', up);
+        setCount(articleId, 'down', down);
+        buttons(articleId, 'up').forEach(function (b) { setVoted(b, mine === 'up'); });
+        buttons(articleId, 'down').forEach(function (b) { setVoted(b, mine === 'down'); });
     }
 
     function pushEvent(eventName, btn) {
@@ -94,20 +71,40 @@
         });
     }
 
-    // On load: disable and visually mark whichever button matches the stored current vote.
-    function applyStoredState() {
-        var votes = readVotes();
-        Object.keys(votes).forEach(function (articleId) {
-            var entry = getEntry(votes, articleId);
-            if (!entry || !entry.current) return;
-            var dir = entry.current;
-            if (dir !== 'up' && dir !== 'down') return;
-            buttons(articleId, dir).forEach(function (btn) {
-                bump(btn, 1);
-                setDisabled(btn, true);
-                setVotedVisual(btn, true);
-            });
+    function request(method, path, body) {
+        return fetch(ROOT + path, {
+            method: method,
+            credentials: 'same-origin',
+            headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
         });
+    }
+
+    // Page load: replace the server-rendered (snapshot) counts with live ones and mark the
+    // visitor's votes. If this call fails, the rendered counts simply stay as they are.
+    function hydrate() {
+        var ids = {};
+        upButtons().forEach(function (btn) { ids[btn.dataset.articleId] = true; });
+        var list = Object.keys(ids);
+        if (!list.length) return; // script is enqueued site-wide; only act on feed pages
+
+        LEGACY_COOKIES.forEach(function (name) {
+            if (document.cookie.indexOf(name + '=') !== -1) {
+                document.cookie = name + '=; path=/; max-age=0; SameSite=Lax';
+            }
+        });
+
+        request('GET', 'votes?ids=' + list.join(',')).then(function (data) {
+            var counts = data.counts || {};
+            var mine = data.mine || {};
+            list.forEach(function (id) {
+                var c = counts[id] || { up: 0, down: 0 };
+                render(id, c.up, c.down, mine[id] || null);
+            });
+        }).catch(function () { /* keep server-rendered counts */ });
     }
 
     document.addEventListener('click', function (e) {
@@ -117,44 +114,28 @@
         if (!btn || btn.disabled) return;
 
         var dir = upBtn ? 'up' : 'down';
-        var articleId = btn.dataset.articleId;
-        var votes = readVotes();
-        var entry = getEntry(votes, articleId) || { current: null, fired: {} };
-        var prev = entry.current;
+        var id = btn.dataset.articleId;
+        var prev = currentVote(id);
+        if (prev === dir) return;
 
-        if (prev === dir) return; // already selected this way (defensive; button should be disabled)
+        // Optimistic update; remember the previous state to roll back on failure.
+        var before = { up: getCount(id, 'up'), down: getCount(id, 'down'), mine: prev };
+        var next = { up: before.up, down: before.down };
+        if (prev) next[prev] -= 1;
+        next[dir] += 1;
+        render(id, next.up, next.down, dir);
 
-        // Undo the previously selected direction.
-        if (prev === 'up' || prev === 'down') {
-            buttons(articleId, prev).forEach(function (b) {
-                bump(b, -1);
-                setDisabled(b, false);
-                setVotedVisual(b, false);
-            });
-        }
-
-        // Apply the new direction.
-        buttons(articleId, dir).forEach(function (b) {
-            bump(b, 1);
-            setDisabled(b, true);
-            setVotedVisual(b, true);
+        request('POST', 'vote', { id: id, dir: dir }).then(function (data) {
+            render(id, data.up, data.down, data.mine);
+            if (data.changed) pushEvent(dir === 'up' ? 'ev_news_upvote' : 'ev_news_downvote', btn);
+        }).catch(function () {
+            render(id, before.up, before.down, before.mine);
         });
-
-        entry.current = dir;
-
-        // Fire GA4 only if this direction has never been sent before.
-        if (!entry.fired[dir]) {
-            entry.fired[dir] = true;
-            pushEvent(dir === 'up' ? 'ev_news_upvote' : 'ev_news_downvote', btn);
-        }
-
-        votes[articleId] = entry;
-        writeVotes(votes);
     });
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyStoredState);
+        document.addEventListener('DOMContentLoaded', hydrate);
     } else {
-        applyStoredState();
+        hydrate();
     }
 })();

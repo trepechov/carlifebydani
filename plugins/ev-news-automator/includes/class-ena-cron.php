@@ -30,6 +30,7 @@ class ENA_Cron {
 
     public static function deactivate(): void {
         wp_clear_scheduled_hook( self::HOOK_COLLECTION );
+        wp_clear_scheduled_hook( ENA_Votes::HOOK_PRUNE );
     }
 
     public static function reschedule(): void {
@@ -51,6 +52,10 @@ class ENA_Cron {
         $plugin = ENA_Plugin::instance();
         $plugin->logger->begin_run( 'cron', 'collection' );
 
+        // Each new article now costs a page fetch (body for analyze()) on top of the OpenRouter call —
+        // lift the PHP time limit like the background worker does (ENA_Ajax::handle_bg_worker()).
+        if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 0 );
+
         try {
             $result = self::run_pipeline( $plugin );
             $plugin->logger->end_run( $result );
@@ -64,13 +69,13 @@ class ENA_Cron {
      * "Run collection now" admin trigger, and the background worker so the
      * ordering is identical everywhere:
      *
-     *   1. Fetch GA4 clicks for existing rows and write them back to the sheet.
+     *   1. Copy local clicks/votes (ENA_Votes) for existing rows into the sheet.
      *   2. Collect & append newly scraped articles at the bottom.
      *   3. Sort the FULL sheet: upvote DESC → pub_date DESC → added_date DESC.
      *   4. Trim to max_articles by deleting the bottom (oldest zero-click) rows.
      *   5. Rebuild the live JSON snapshot the feed page reads from.
      *
-     * Steps 3 and 4 run on every collection regardless of whether the GA4 fetch
+     * Steps 3 and 4 run on every collection regardless of whether the engagement refresh
      * in step 1 succeeded. A failed clicks fetch must never skip the sort, or
      * freshly appended articles are stranded, unsorted, at the bottom of the sheet.
      *
@@ -131,19 +136,19 @@ class ENA_Cron {
         $feed_tab = self::feed_display_tab_name();
 
         // When the collection tab rotates (weekly, at the 01:00 freeze boundary) give the
-        // OUTGOING tab one last GA4 refresh before it's abandoned — unless it's still the
+        // OUTGOING tab one last engagement refresh before it's abandoned — unless it's still the
         // live feed/episode tab, which the feed refresh below keeps current every run.
         $previous_active = get_option( ENA_OPT_LAST_ACTIVE_SHEET, '' );
         if ( ! is_wp_error( $active_name ) && $previous_active
             && $previous_active !== $active_name && $previous_active !== $feed_tab ) {
             $plugin->logger->step( 'tab_rotation', 'ok',
                 "active tab changed {$previous_active} -> {$active_name}; refreshing outgoing tab one last time" );
-            self::refresh_analytics( $plugin->storage, $plugin->analytics, $plugin->logger, $previous_active );
+            self::refresh_engagement( $plugin->storage, $plugin->votes, $plugin->logger, $previous_active );
         }
 
         // 1. Refresh clicks + votes on existing rows. Shared with the podcast script
         //    generator (ENA_Podcast::run()) so both always sort off the same data.
-        self::refresh_analytics( $plugin->storage, $plugin->analytics, $plugin->logger );
+        self::refresh_engagement( $plugin->storage, $plugin->votes, $plugin->logger );
 
         // 1b. During the freeze window the feed/episode tab differs from the active tab
         //     refreshed above; refresh it too so votes/clicks readers cast on the feed
@@ -151,7 +156,7 @@ class ENA_Cron {
         if ( ! is_wp_error( $active_name ) && $feed_tab !== $active_name ) {
             $plugin->logger->step( 'feed_tab_refresh', 'ok',
                 "refreshing feed/episode tab {$feed_tab} (freeze window; collector on {$active_name})" );
-            self::refresh_analytics( $plugin->storage, $plugin->analytics, $plugin->logger, $feed_tab );
+            self::refresh_engagement( $plugin->storage, $plugin->votes, $plugin->logger, $feed_tab );
         }
 
         // 2. Collect & append new articles at the bottom.
@@ -209,7 +214,7 @@ class ENA_Cron {
     /**
      * Add a single admin-submitted article to the active sheet, sharing every step
      * with the automatic pipeline after the fetch/summarize stage: append, sort,
-     * trim, resync the live feed. Deliberately skips refresh_analytics() (no GA4
+     * trim, resync the live feed. Deliberately skips refresh_engagement() (no votes
      * data exists yet for a brand-new URL) and the push-notification step (a single
      * manual add is a low-key admin action, not a "today's batch is ready" event).
      *
@@ -255,46 +260,42 @@ class ENA_Cron {
     }
 
     /**
-     * Fetch GA4 clicks/upvotes/downvotes for a sheet's existing rows and write them
-     * back to that sheet. Targets the active sheet by default; pass $sheet_name to
-     * refresh a specific tab instead (used to give a just-rotated-out tab one final
-     * refresh before it's abandoned — see run_pipeline()'s rotation check).
-     * Each fetch is logged independently so one failing fetch never blocks the
-     * others. Shared by run_pipeline() and ENA_Podcast::run() so both refresh the
-     * exact same data before sorting.
+     * Copy the locally counted clicks/upvotes/downvotes (ENA_Votes table) for a sheet's
+     * existing rows into its columns G/E/F. Targets the active sheet by default; pass
+     * $sheet_name to refresh a specific tab instead (used to give a just-rotated-out tab
+     * one final refresh before it's abandoned — see run_pipeline()'s rotation check).
+     * Each column write is logged independently so one failing write never blocks the
+     * others. Shared by run_pipeline() and ENA_Podcast::run() so both refresh the exact
+     * same data before sorting.
+     *
+     * Before 1.4.0 these numbers were read back from GA4 (ENA_Analytics), which missed
+     * every visitor with an ad blocker and lagged by hours. The sheet is now a copy of
+     * the local table at each run; the GA4 events are still fired, just never read.
      */
-    public static function refresh_analytics( ENA_Sheets $storage, ENA_Analytics $analytics, ENA_Logger $logger, ?string $sheet_name = null ): void {
+    public static function refresh_engagement( ENA_Sheets $storage, ENA_Votes $votes, ENA_Logger $logger, ?string $sheet_name = null ): void {
         $tag  = $sheet_name ? " [{$sheet_name}]" : '';
         $rows = $storage->read_data_rows( $sheet_name );
-        $urls = is_wp_error( $rows ) ? [] : array_column( $rows, 'link' );
-        $logger->step( 'read_data_rows', is_wp_error( $rows ) ? 'error' : 'ok',
-            ( is_wp_error( $rows ) ? $rows->get_error_message() : count( $urls ) . ' existing rows read' ) . $tag );
-
-        $clicks = $analytics->fetch_clicks( $urls );
-        if ( is_wp_error( $clicks ) ) {
-            $logger->log_error( 'analytics_fetch', $clicks->get_error_message() . $tag );
-        } else {
-            $storage->update_clicks( $clicks, $sheet_name );
-            $with_clicks = count( array_filter( $clicks, fn ( $c ) => $c > 0 ) );
-            $logger->step( 'analytics_fetch', 'ok', count( $urls ) . " URLs, {$with_clicks} with clicks{$tag}" );
+        if ( is_wp_error( $rows ) ) {
+            $logger->step( 'read_data_rows', 'error', $rows->get_error_message() . $tag );
+            return;
         }
+        $urls = array_column( $rows, 'link' );
+        $logger->step( 'read_data_rows', 'ok', count( $urls ) . " existing rows read{$tag}" );
 
-        $upvotes = $analytics->fetch_upvotes( $urls );
-        if ( is_wp_error( $upvotes ) ) {
-            $logger->log_error( 'analytics_fetch_upvotes', $upvotes->get_error_message() . $tag );
-        } else {
-            $storage->update_upvotes( $upvotes, $sheet_name );
-            $with_upvotes = count( array_filter( $upvotes, fn ( $c ) => $c > 0 ) );
-            $logger->step( 'analytics_fetch_upvotes', 'ok', count( $urls ) . " URLs, {$with_upvotes} with upvotes{$tag}" );
-        }
-
-        $downvotes = $analytics->fetch_downvotes( $urls );
-        if ( is_wp_error( $downvotes ) ) {
-            $logger->log_error( 'analytics_fetch_downvotes', $downvotes->get_error_message() . $tag );
-        } else {
-            $storage->update_downvotes( $downvotes, $sheet_name );
-            $with_downvotes = count( array_filter( $downvotes, fn ( $c ) => $c > 0 ) );
-            $logger->step( 'analytics_fetch_downvotes', 'ok', count( $urls ) . " URLs, {$with_downvotes} with downvotes{$tag}" );
+        $counts  = $votes->counts_for_urls( $urls );
+        $columns = [
+            'clicks'    => [ 'update_clicks',    $counts['clicks'] ],
+            'upvotes'   => [ 'update_upvotes',   $counts['up'] ],
+            'downvotes' => [ 'update_downvotes', $counts['down'] ],
+        ];
+        foreach ( $columns as $label => [ $method, $map ] ) {
+            $written = $storage->$method( $map, $sheet_name );
+            if ( is_wp_error( $written ) ) {
+                $logger->log_error( "engagement_{$label}", $written->get_error_message() . $tag );
+                continue;
+            }
+            $nonzero = count( array_filter( $map, fn ( $c ) => $c > 0 ) );
+            $logger->step( "engagement_{$label}", 'ok', count( $urls ) . " URLs, {$nonzero} with {$label} (local){$tag}" );
         }
     }
 

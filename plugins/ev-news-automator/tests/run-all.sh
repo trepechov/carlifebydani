@@ -120,4 +120,8 @@ fi
 run_test "04" "Google Analytics GA4 (auth, ev_news_click events)" \
   "test-04-google-analytics.php"
 
+# 7. Local vote/click counting (DB + REST, no external calls)
+run_test "07" "Local votes (table, REST, rate limit, prune)" \
+  "test-07-local-votes.php"
+
 print_summary

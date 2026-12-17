@@ -7,12 +7,12 @@ WordPress plugin for **Car Life by Dani**. Collects English-language EV news fro
 ## What it does
 
 1. **Collects** articles from RSS feeds and HTML pages on a configurable schedule (cron or manual trigger).
-2. **Summarises** each new article — sends the title and excerpt to an OpenRouter AI model, receives a Bulgarian headline and 2–3 sentence summary.
+2. **Summarises** each new article — scrapes the article body (first 1500 chars; falls back to the RSS excerpt) and sends it with the title and publication date to an OpenRouter AI model, which returns a Bulgarian headline and a 2–3 sentence answer-first (AEO) summary. The writing rules live in editable prompt files — see [AEO content rules](#aeo-content-rules).
 3. **Stores** results in a Google Sheet (one tab per recording session). Deduplicates against existing URLs. Trims the sheet to a configurable maximum.
-4. **Tracks engagement** — syncs `ev_news_click`, `ev_news_upvote`, and `ev_news_downvote` GA4 event counts back into the sheet on every collection run. After syncing, sorts the sheet by upvote DESC → pub_date DESC → added_date DESC and trims oldest zero-upvote rows to the configured maximum.
-5. **Syncs to live** — pushes the current sheet tab's articles into a WordPress option (`ev_news_live_articles`). Display order: articles added *today* (calendar-day match on `added_date`, same cutoff the "new" badge uses — not a rolling 24-hour window) first (sheet order preserved), followed by older articles (sheet order preserved). The theme reads this option to render the **EV News Feed** page (`/ev-news-feed/`) — a standalone public page with an Instagram-style mobile feed and a desktop grid layout. Each card shows upvote/downvote buttons; votes are stored in a first-party cookie and fired as GA4 events.
-6. **Generates a podcast script** on recording day — re-syncs GA4 engagement and re-sorts the sheet (same upvote DESC → pub_date DESC → added_date DESC order as the daily collection run, so the script always matches what's in the sheet), then for each of the top N articles writes the sheet's title, link, verbatim description, and an AI-generated extended summary (8–10 sentences, more detail than the description) to a configured Google Doc — no article scraping needed.
-7. **Adds a single article manually** — from the Dashboard, an admin can paste a URL not covered by any configured source. It's scraped and summarised through the exact same AI call as the automatic pipeline, then appended, sorted, trimmed, and synced to the live feed like a normal collection run (skipping the GA4 refresh and push-notification steps, which don't apply to a single ad-hoc add).
+4. **Tracks engagement** — votes and article clicks are counted on the site itself (`ENA_Votes`: one plugin-owned table `{prefix}ena_votes` + REST routes under `/wp-json/ena/v1/`), so ad blockers can't hide them and counts are live. Every collection run copies the totals into the sheet (upvote E, downvote F, clicks G). After syncing, sorts the sheet by upvote DESC → pub_date DESC → added_date DESC and trims oldest zero-upvote rows to the configured maximum.
+5. **Syncs to live** — pushes the current sheet tab's articles into a WordPress option (`ev_news_live_articles`). Display order: articles added *today* (calendar-day match on `added_date`, same cutoff the "new" badge uses — not a rolling 24-hour window) first (sheet order preserved), followed by older articles (sheet order preserved). The theme reads this option to render the **EV News Feed** page (`/ev-news-feed/`) — a standalone public page with an Instagram-style mobile feed and a desktop grid layout. Each card shows upvote/downvote buttons; votes are counted locally (live counts loaded on page view) and also pushed to GA4 as events for reporting.
+6. **Generates a podcast script** on recording day — re-copies the local vote/click counts and re-sorts the sheet (same upvote DESC → pub_date DESC → added_date DESC order as the daily collection run, so the script always matches what's in the sheet), then for each of the top N articles writes the sheet's title, link, verbatim description, and an AI-generated «Резюме» brief to a configured Google Doc. The brief is written from the scraped article body in AEO shape: one exact question a listener would ask, then a flowing answer paragraph (falls back to title + description if the page can't be fetched).
+7. **Adds a single article manually** — from the Dashboard, an admin can paste a URL not covered by any configured source. It's scraped and summarised through the exact same AI call as the automatic pipeline, then appended, sorted, trimmed, and synced to the live feed like a normal collection run (skipping the engagement refresh and push-notification steps, which don't apply to a single ad-hoc add).
 
 ---
 
@@ -68,12 +68,13 @@ ln -s /path/to/repo/theme carlifebydani
 | Drive Folder ID | Google Drive folder where podcast docs are created. |
 | Podcast Script Document ID | ID of the Google Doc the plugin appends podcast scripts to. Create the doc, share it with the service account as Editor, paste the ID here. |
 | Service Account JSON Path | Absolute server path to the service account key file. Must be outside webroot. |
-| GA4 Property ID | Numeric GA4 property ID (e.g. `427729375`). Leave blank to disable click sync. |
+| GA4 Property ID | Numeric GA4 property ID (e.g. `427729375`). Only used by test-04 since 1.4.0 — votes and clicks are counted locally. |
 | Upcoming Session Page ID | WordPress page ID for the live news placeholder page. Leave `0` to disable. |
 | Max Articles | Maximum rows kept in the active sheet tab. After every sort (upvote DESC → pub_date DESC → added_date DESC), the bottom rows are trimmed; zero-upvote articles with the oldest pub_date are removed first. |
 | Collection Interval | How often the cron job runs (15 min / 30 min / 1 hr / 6 hr / 12 hr / daily). |
 | Podcast Recording | Day and time the podcast script generation cron fires. |
 | News Sources | One source per line: `https://example.com/feed rss` or `https://example.com html`. Method defaults to `rss`. |
+| Email error alerts | On by default. Emails `admin_email` whenever the plugin logs an error, with the run's full transcript attached. Rate-limited to one email per 15 minutes. |
 
 ### Google service account permissions
 
@@ -128,16 +129,25 @@ wp eval-file wp-content/plugins/ev-news-automator/tests/test-01-scraper-openrout
 # Leaves the sheet in its original state.
 wp eval-file wp-content/plugins/ev-news-automator/tests/test-02-google-sheets.php
 
-# Test 03 — Google Docs + Drive
-# Creates a file in the configured Drive folder, appends a test podcast
-# section to the configured podcast doc, and generates an AI podcast script.
+# Test 03 — Google Docs
+# Appends a test section to the test podcast doc, then generates AEO «Резюме»
+# briefs for 3 rows of a tab (default 20.10.2026) and writes them to the doc.
 # The appended content must be removed manually from the Google Doc afterwards.
-wp eval-file wp-content/plugins/ev-news-automator/tests/test-03-google-docs.php
+wp eval-file wp-content/plugins/ev-news-automator/tests/test-03-google-docs.php [tab]
 
 # Test 04 — Google Analytics
 # Verifies the service account can query the GA4 property and fetch
 # ev_news_click events. Zero results is expected on a fresh install.
 wp eval-file wp-content/plugins/ev-news-automator/tests/test-04-google-analytics.php
+
+# Test 05 — AEO prompt A/B (exploration)
+# Legacy vs production vs tests/prompts/*.txt variants on the same articles → side-by-side report.
+wp eval-file wp-content/plugins/ev-news-automator/tests/test-05-aeo-prompt-ab.php [tab|rss] [limit] [body|excerpt]
+
+# Test 06 — analyze() contract + AEO regression gate (run after any prompt change)
+# Fails on contract/format breaks; reports lengths, on_topic agreement with the pre-1.3.0
+# prompt, numbers not found in the source, and markets not named early.
+wp eval-file wp-content/plugins/ev-news-automator/tests/test-06-analyze-contract.php [tab|rss] [limit] [body|excerpt]
 ```
 
 Test output (JSON logs) is written to `tests/output/` and is git-ignored.
@@ -151,7 +161,20 @@ Run the suite after every new deployment or configuration change:
 [ ] test-02 passes  — Google Sheets read/write working
 [ ] test-03 passes  — Google Docs append and Drive folder working
 [ ] test-04 passes  — GA4 property access granted, custom dimension registered
+[ ] test-06 passes  — after any change in prompts/ (AEO contract + regression gate)
 ```
+
+---
+
+## AEO content rules
+
+The Bulgarian titles, descriptions and the podcast «Резюме» are written with answer-engine (AEO) rules. They live as editable prompt files in `prompts/`:
+
+- `prompts/aeo-rules.md`: shared rules (answer first, explicit subjects, absolute dates, attribution, market/audience rules)
+- `prompts/analysis-system.md`: title + description + on_topic/tags/region (sheet columns A/B/J/K/L)
+- `prompts/podcast-summary.md`: the «Резюме» brief in the podcast Doc
+
+Rationale, soft length targets and how to test a change: [docs/AEO_CONTENT_GUIDELINES.md](docs/AEO_CONTENT_GUIDELINES.md).
 
 ---
 
@@ -179,9 +202,9 @@ The plugin writes `ev_news_live_articles` (a JSON-encoded array) to `wp_options`
 | `downvote` | Count shown on the red downvote button |
 | `added_date` | Drives the green "new" icon (shown when `added_date === today`) |
 
-**GA4 click tracking** is wired via `data-ev-news-article` attributes on all article links, which `ev-news-tracking.js` picks up and pushes an `ev_news_click` event to `dataLayer`.
+**Click counting** is wired via `data-ev-news-article` + `data-article-id` attributes on all article links. `ev-news-tracking.js` POSTs `/wp-json/ena/v1/open` (counted as unique clickers per article → sheet column G) and also pushes an `ev_news_click` event to `dataLayer` for GA4 reporting.
 
-**GA4 vote tracking** is handled by `ev-news-voting.js`. Each card has upvote/downvote buttons (`data-ev-news-upvote` / `data-ev-news-downvote`). Votes are stored in a first-party cookie (`ev_news_votes`, 365-day expiry). GA4 events (`ev_news_upvote` / `ev_news_downvote`) are fired at most once per direction per article regardless of how many times the user switches. The plugin syncs these GA4 counts back into columns E and F of the sheet on every collection run.
+**Voting** is handled by `ev-news-voting.js`. Each card has upvote/downvote buttons (`data-ev-news-upvote` / `data-ev-news-downvote`). On page load the script calls `GET /wp-json/ena/v1/votes?ids=…` for live counts and the visitor's own votes; a click calls `POST /wp-json/ena/v1/vote {id, dir}` (optimistic UI, reconciled with the response). One vote per visitor per article, switchable, enforced by the table's primary key; the visitor is identified by a random server-set HttpOnly cookie `ena_vid` (1 year, no IP stored). Writes require a same-origin request and are rate limited per IP (30 votes / 60 opens per 10 minutes; behind Cloudflare the real IP comes from `CF-Connecting-IP`, trusted only from Cloudflare ranges). Rows older than 8 weeks are pruned weekly; the sheet keeps the final numbers. `ev_news_upvote` / `ev_news_downvote` are still pushed to `dataLayer` for GA4 reporting, but nothing reads them back.
 
 OG images are loaded asynchronously by `ogimageloader.init.js` via the server-side proxy (`admin-ajax.php?action=fetch_og_image`).
 
@@ -212,11 +235,12 @@ No new WP page is created per recording session. To start a new session after a 
 ```
 ENA_Plugin (singleton)
 ├── ENA_Settings        — wp_options wrapper
-├── ENA_Logger          — run log + per-step transcript stored in wp_options
+├── ENA_Logger          — run log + per-step transcript stored in wp_options; emails admin_email on error
 ├── ENA_HTTP            — wp_remote_* wrapper with SSRF protection
 ├── ENA_Google_Auth     — service account → JWT → OAuth2 token (cached in wp_options)
 ├── ENA_Sheets          — Google Sheets API (read, append, update, delete, trim)
-├── ENA_Analytics       — GA4 Data API (ev_news_click event counts)
+├── ENA_Analytics       — GA4 Data API reader (legacy since 1.4.0; only test-04 uses it)
+├── ENA_Votes           — local vote/click table + /wp-json/ena/v1 REST routes (source for sheet E/F/G)
 ├── ENA_Docs            — Google Docs + Drive API (create, append sections, move)
 ├── ENA_OpenRouter      — chat completions + local token usage tracking
 ├── ENA_Scraper         — RSS and HTML article fetching

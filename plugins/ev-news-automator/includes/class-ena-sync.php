@@ -26,10 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class ENA_Sync {
 
     private ENA_Sheets $storage;
+    private ENA_Votes  $votes;
     private ENA_Logger $logger;
 
-    public function __construct( ENA_Sheets $storage, ENA_Logger $logger ) {
+    public function __construct( ENA_Sheets $storage, ENA_Votes $votes, ENA_Logger $logger ) {
         $this->storage = $storage;
+        $this->votes   = $votes;
         $this->logger  = $logger;
     }
 
@@ -48,6 +50,17 @@ class ENA_Sync {
             $this->logger->log_error( 'sync', $rows->get_error_message() );
             return [ 'count' => 0 ];
         }
+
+        // Overlay the live local counts (ENA_Votes) on the sheet values. The pipeline has
+        // usually just copied them into the sheet, but a standalone sync ("Run sync now",
+        // manual add) hasn't — and the table is the source of truth either way.
+        $live = $this->votes->counts_for_urls( array_column( $rows, 'link' ) );
+        foreach ( $rows as &$r ) {
+            $r['upvote']   = $live['up'][ $r['link'] ]     ?? (int) $r['upvote'];
+            $r['downvote'] = $live['down'][ $r['link'] ]   ?? (int) $r['downvote'];
+            $r['clicks']   = $live['clicks'][ $r['link'] ] ?? (int) $r['clicks'];
+        }
+        unset( $r );
 
         // Group 1: added today. Group 2: everything older.
         // Must match the is_new cutoff in card.php exactly — otherwise the "recent"

@@ -262,7 +262,7 @@ $content_html = ena_md_to_html( $md );
                 <strong>Wed → Tue (ongoing)</strong>
                 <span>Automatic · configurable interval</span>
                 <ul>
-                    <li>GA4 sync</li>
+                    <li>Votes/clicks → sheet</li>
                     <li>Sort by engagement</li>
                     <li>Crawl RSS/HTML</li>
                     <li>AI summary in BG</li>

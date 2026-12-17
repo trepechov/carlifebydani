@@ -10,7 +10,8 @@ class ENA_Plugin {
     public ENA_HTTP        $http;
     public ENA_Google_Auth $auth;
     public ENA_Sheets      $storage;
-    public ENA_Analytics   $analytics;
+    public ENA_Analytics   $analytics; // GA4 reader — no longer feeds the sheet (see ENA_Votes); kept for test-04
+    public ENA_Votes       $votes;
     public ENA_Docs        $docs;
     public ENA_OpenRouter  $openrouter;
     public ENA_Scraper     $scraper;
@@ -27,7 +28,7 @@ class ENA_Plugin {
 
     private function __construct() {
         $this->settings   = new ENA_Settings();
-        $this->logger     = new ENA_Logger();
+        $this->logger     = new ENA_Logger( $this->settings );
         $this->http       = new ENA_HTTP();
         $this->auth       = new ENA_Google_Auth( $this->settings );
 
@@ -35,13 +36,15 @@ class ENA_Plugin {
         $this->storage    = new ENA_Sheets( $this->auth, $this->settings );
 
         $this->analytics  = new ENA_Analytics( $this->auth, $this->settings );
+        $this->votes      = new ENA_Votes();
         $this->docs       = new ENA_Docs( $this->auth );
         $this->openrouter = new ENA_OpenRouter( $this->settings, $this->logger );
         $this->scraper    = new ENA_Scraper( $this->logger );
         $this->collector  = new ENA_Collector( $this->storage, $this->scraper, $this->openrouter, $this->logger, $this->settings );
-        $this->sync       = new ENA_Sync( $this->storage, $this->logger );
-        $this->podcast    = new ENA_Podcast( $this->storage, $this->analytics, $this->openrouter, $this->docs, $this->logger, $this->settings );
+        $this->sync       = new ENA_Sync( $this->storage, $this->votes, $this->logger );
+        $this->podcast    = new ENA_Podcast( $this->storage, $this->votes, $this->openrouter, $this->scraper, $this->docs, $this->logger, $this->settings );
 
+        $this->votes->register();
         ENA_Cron::register_hooks();
         ENA_Ajax::register();
         ENA_PWA::register();
