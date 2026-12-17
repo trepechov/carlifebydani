@@ -67,7 +67,7 @@ class ENA_Votes {
     }
 
     public function register(): void {
-        // Deploys are rsync'd file swaps, which never fire the activation hook — so the
+        // Deploys replace the plugin files in place (WP Admin ZIP upload), which never fires the activation hook — so the
         // schema is versioned and installed/upgraded from plugins_loaded instead.
         $this->maybe_install();
         add_action( 'rest_api_init', [ $this, 'register_routes' ] );

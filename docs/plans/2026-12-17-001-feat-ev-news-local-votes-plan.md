@@ -78,7 +78,7 @@ Guardrails that keep A clean:
 - Exactly **one** table. No meta tables, no second "counters" table (totals are a `GROUP BY` over at most a few thousand rows).
 - Rows are pruned after the article's tab is frozen, so the table stays at a few thousand rows at most.
 - `uninstall.php` drops the table and deletes the new options.
-- Install and upgrade use a version option checked on `plugins_loaded`, **not** only the activation hook: deploys go out by rsync (`docs/DEPLOYMENT.md`), and rsync never fires activation.
+- Install and upgrade use a version option checked on `plugins_loaded`, **not** only the activation hook: deploys replace the plugin by ZIP upload in WP Admin (`docs/DEPLOYMENT.md`), which never fires activation.
 
 ---
 
