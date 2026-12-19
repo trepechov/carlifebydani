@@ -2236,21 +2236,49 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(32 32 32 / var(--tw-bg-opacity));
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: #333 #141414;
 }
 
-.post-content .wp-block-table::-webkit-scrollbar {
-        height: 8px;
+/* Scrollbar: never a square strip across the rounded corner.
+       Mouse (Chrome/Edge/Safari): slim dark bar inset from the corner, with a small gap under it.
+       Touch + Firefox: hidden (touch scrollbars are overlays anyway; the cut-off column hints at more). */
+
+@media (hover: hover) and (pointer: fine) {
+        .post-content .wp-block-table::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .post-content .wp-block-table::-webkit-scrollbar-track {
+            margin: 0 36px 0 8px;
+            border-bottom: 4px solid transparent;
+            /* bottom radius = 4px + the 4px transparent border, so the visible bar is a full pill */
+            border-radius: 4px 4px 8px 8px;
+            background: #141414;
+            background-clip: padding-box;
+        }
+
+        .post-content .wp-block-table::-webkit-scrollbar-thumb {
+            border-bottom: 4px solid transparent;
+            /* bottom radius = 4px + the 4px transparent border, so the visible bar is a full pill */
+            border-radius: 4px 4px 8px 8px;
+            background: #3a3a3a;
+            background-clip: padding-box;
+        }
     }
 
-.post-content .wp-block-table::-webkit-scrollbar-track {
-        background: #141414;
+@media (hover: none), (pointer: coarse) {
+        .post-content .wp-block-table {
+            scrollbar-width: none;
+        }
+
+        .post-content .wp-block-table::-webkit-scrollbar {
+            display: none;
+        }
     }
 
-.post-content .wp-block-table::-webkit-scrollbar-thumb {
-        background: #333;
-        border-radius: 4px;
+@supports not selector(::-webkit-scrollbar) {
+        .post-content .wp-block-table {
+            scrollbar-width: none;
+        }
     }
 
 .post-content table {
@@ -2291,7 +2319,6 @@ video {
 
 .post-content.post-content thead th,
     .post-content.post-content table:not(:has(thead)) tbody tr:first-child td {
-  white-space: nowrap;
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 700;
@@ -2335,6 +2362,11 @@ video {
 /* Keep the label column readable while scrolling sideways on phones */
 
 @media (max-width: 767px) {
+        /* Headers stay on one line on phones (the table scrolls); on wider screens they may wrap so nothing overflows */
+        .post-content.post-content thead th,
+        .post-content.post-content table:not(:has(thead)) tbody tr:first-child td {
+            white-space: nowrap;
+        }
         .post-content th:first-child,
         .post-content td:first-child {
             position: sticky;
