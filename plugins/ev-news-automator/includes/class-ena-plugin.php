@@ -15,6 +15,7 @@ class ENA_Plugin {
     public ENA_Docs        $docs;
     public ENA_OpenRouter  $openrouter;
     public ENA_Scraper     $scraper;
+    public ENA_Story_Dedup $story_dedup;
     public ENA_Collector   $collector;
     public ENA_Sync        $sync;
     public ENA_Podcast     $podcast;
@@ -40,11 +41,13 @@ class ENA_Plugin {
         $this->docs       = new ENA_Docs( $this->auth );
         $this->openrouter = new ENA_OpenRouter( $this->settings, $this->logger );
         $this->scraper    = new ENA_Scraper( $this->logger );
-        $this->collector  = new ENA_Collector( $this->storage, $this->scraper, $this->openrouter, $this->logger, $this->settings );
+        $this->story_dedup = new ENA_Story_Dedup( $this->openrouter, $this->logger, $this->settings );
+        $this->collector  = new ENA_Collector( $this->storage, $this->scraper, $this->openrouter, $this->logger, $this->settings, $this->story_dedup );
         $this->sync       = new ENA_Sync( $this->storage, $this->votes, $this->logger );
         $this->podcast    = new ENA_Podcast( $this->storage, $this->votes, $this->openrouter, $this->scraper, $this->docs, $this->logger, $this->settings );
 
         $this->votes->register();
+        $this->story_dedup->register();
         ENA_Cron::register_hooks();
         ENA_Ajax::register();
         ENA_PWA::register();

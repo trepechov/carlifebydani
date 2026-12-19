@@ -13,24 +13,29 @@ class ENA_Collector {
     private ENA_OpenRouter $openrouter;
     private ENA_Logger     $logger;
     private ENA_Settings   $settings;
+    private ?ENA_Story_Dedup $story_dedup;
 
     public function __construct(
         ENA_Sheets     $storage,
         ENA_Scraper    $scraper,
         ENA_OpenRouter $openrouter,
         ENA_Logger     $logger,
-        ENA_Settings   $settings
+        ENA_Settings   $settings,
+        ?ENA_Story_Dedup $story_dedup = null
     ) {
         $this->storage    = $storage;
         $this->scraper    = $scraper;
         $this->openrouter = $openrouter;
         $this->logger     = $logger;
         $this->settings   = $settings;
+        $this->story_dedup = $story_dedup;
     }
 
     public function run(): array {
         $sources       = $this->settings->sources();
         $existing_urls = $this->storage->existing_urls();
+        // URLs the same-story filter dropped earlier: never re-judge them (see ENA_Story_Dedup).
+        if ( $this->story_dedup ) $existing_urls += ENA_Story_Dedup::dropped_urls();
         $new_articles  = [];
         $batch_seen    = [];
 
@@ -69,6 +74,11 @@ class ENA_Collector {
         }
 
         $this->logger->step( 'dedupe', 'ok', count( $new_articles ) . ' new after deduplication' );
+
+        // Same-story filter: drop candidates that repeat a story already in the recent tabs or earlier in this batch.
+        if ( $this->story_dedup && $this->story_dedup->mode() !== 'off' && ! empty( $new_articles ) ) {
+            $new_articles = $this->story_dedup->filter( $new_articles, $this->storage->recent_rows() );
+        }
 
         // Sort by published_at DESC so articles are appended in recency order within each batch.
         usort( $new_articles, fn ( $a, $b ) => $b['published_at'] <=> $a['published_at'] );

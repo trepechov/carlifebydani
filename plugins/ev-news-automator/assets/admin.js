@@ -285,6 +285,18 @@
         document.getElementById('ena-manual-add-msg').textContent = msg;
     }
 
+    // "Add anyway" on a skipped duplicate: reuse the manual-add flow (server clears the skip record on success).
+    document.querySelectorAll('.ena-add-anyway').forEach(function (b) {
+        b.addEventListener('click', function () {
+            const input = document.getElementById('ena-manual-url');
+            if (!input) return;
+            input.value = b.dataset.url;
+            document.getElementById('ena-btn-manual-add')?.click();
+            document.getElementById('ena-manual-add-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            b.disabled = true;
+        });
+    });
+
     document.getElementById('ena-btn-manual-add')?.addEventListener('click', function () {
         const btn   = this;
         const input = document.getElementById('ena-manual-url');

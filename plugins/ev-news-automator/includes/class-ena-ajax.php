@@ -102,6 +102,7 @@ class ENA_Ajax {
                 $plugin->logger->end_run( [ 'error' => $result->get_error_message() ] );
                 wp_send_json_error( $result->get_error_message() );
             }
+            ENA_Story_Dedup::remove( $url ); // "Add anyway": no longer a skipped duplicate
             $plugin->logger->end_run( $result );
             wp_send_json_success( $result );
         } catch ( \Throwable $e ) {

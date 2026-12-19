@@ -12,6 +12,7 @@ $keys = [
     'ena_status_last_sync',
     'ena_status_last_podcast',
     'ena_votes_db_version',
+    'ena_dup_skips_db_version',
 ];
 
 foreach ( $keys as $key ) {
@@ -22,3 +23,4 @@ foreach ( $keys as $key ) {
 global $wpdb;
 $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'ena_votes' );
 wp_clear_scheduled_hook( 'ena_votes_prune' );
+$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'ena_dup_skips' );

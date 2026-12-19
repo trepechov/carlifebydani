@@ -109,6 +109,29 @@
         </p>
     </div>
 
+    <?php $dup_rows = ENA_Story_Dedup::recent( 30 ); ?>
+    <div class="postbox" style="margin-bottom:24px;padding:16px 20px;">
+        <h2 style="margin:0 0 12px;font-size:16px;">Skipped duplicate stories</h2>
+        <?php if ( empty( $dup_rows ) ) : ?>
+            <p style="color:#999;margin:0;">Nothing skipped in the last 7 days.</p>
+        <?php else : ?>
+            <table class="widefat striped">
+                <thead><tr><th>Skipped</th><th>Same story as</th><th>Why</th><th>When (UTC)</th><th></th></tr></thead>
+                <tbody>
+                <?php foreach ( $dup_rows as $d ) : ?>
+                    <tr>
+                        <td><a href="<?php echo esc_url( $d['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $d['title'] ); ?></a><br><small><?php echo esc_html( $d['source'] ); ?></small></td>
+                        <td><?php if ( $d['same_as_link'] ) : ?><a href="<?php echo esc_url( $d['same_as_link'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $d['same_as_title'] ); ?></a><?php else : echo esc_html( $d['same_as_title'] ); endif; ?></td>
+                        <td><?php echo esc_html( $d['reason'] ); ?></td>
+                        <td><?php echo esc_html( $d['decided_at'] ); ?><?php if ( $d['status'] === 'logged' ) echo '<br><small>log only — was added</small>'; ?></td>
+                        <td><?php if ( $d['status'] === 'dropped' ) : ?><button type="button" class="button ena-add-anyway" data-url="<?php echo esc_attr( $d['url'] ); ?>">Add anyway</button><?php endif; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+    </div>
+
     <?php
     $ai_stats     = ENA_OpenRouter::get_local_stats();
     $total_calls  = (int) $ai_stats['total_calls'];

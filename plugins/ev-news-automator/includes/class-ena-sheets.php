@@ -121,6 +121,21 @@ class ENA_Sheets {
     }
 
     /**
+     * Data rows of the DEDUP_TAB_COUNT most recent session tabs (same tabs existing_urls() covers), for the
+     * same-story filter. A tab that fails to read is skipped — the filter then just sees fewer rows.
+     */
+    public function recent_rows(): array {
+        $tabs = $this->recent_session_tabs( self::DEDUP_TAB_COUNT );
+        if ( is_wp_error( $tabs ) ) return [];
+        $out = [];
+        foreach ( $tabs as $tab ) {
+            $rows = $this->read_data_rows( $tab );
+            if ( ! is_wp_error( $rows ) ) $out = array_merge( $out, $rows );
+        }
+        return $out;
+    }
+
+    /**
      * Append rows to the active session sheet.
      * Each row must be an assoc array with keys matching COLUMNS (except session_date and added_date).
      * The adapter writes today's date into added_date automatically; clicks defaults to 0.
