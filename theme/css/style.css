@@ -173,7 +173,7 @@
 
     /* Tables (Gutenberg: figure.wp-block-table > table > thead/tbody) */
     .post-content .wp-block-table {
-        @apply overflow-x-auto rounded-br-4xl border border-brand-button/60 bg-brand-darkgrey;
+        @apply overflow-x-auto rounded-br-4xl border border-brand-button/40 bg-black shadow-card;
         -webkit-overflow-scrolling: touch;
     }
 
@@ -190,7 +190,7 @@
             border-bottom: 4px solid transparent;
             /* bottom radius = 4px + the 4px transparent border, so the visible bar is a full pill */
             border-radius: 4px 4px 8px 8px;
-            background: #141414;
+            background: #0d0d0d;
             background-clip: padding-box;
         }
 
@@ -247,26 +247,26 @@
     .post-content.post-content thead th,
     .post-content.post-content table:not(:has(thead)) tbody tr:first-child td {
         @apply text-xs font-bold uppercase tracking-wider text-white;
-        background-color: #121212;
+        background-color: #1a1a1a;
         border-top: 3px solid theme('colors.brand.red');
         border-bottom: 1px solid theme('colors.brand.button');
     }
 
     /* Body rows: solid colours (not translucent) so the pinned first column can match its row exactly */
     .post-content tbody tr {
-        --row-bg: #202020;
+        --row-bg: #000;
     }
 
     .post-content tbody tr:nth-child(even) {
-        --row-bg: #262626;
+        --row-bg: #0d0d0d;
     }
 
     .post-content tbody tr:hover {
-        --row-bg: #303030;
+        --row-bg: #1c1c1c;
     }
 
     .post-content.post-content tbody td {
-        @apply border-t border-brand-button/40;
+        @apply border-t border-white/10;
         background-color: var(--row-bg);
     }
 
