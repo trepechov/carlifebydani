@@ -171,19 +171,105 @@
         @apply text-brand-red hover:underline;
     }
 
+    /* Tables (Gutenberg: figure.wp-block-table > table > thead/tbody) */
+    .post-content .wp-block-table {
+        @apply overflow-x-auto rounded-br-4xl border border-brand-button/60 bg-brand-darkgrey;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #333 #141414;
+    }
+
+    .post-content .wp-block-table::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .post-content .wp-block-table::-webkit-scrollbar-track {
+        background: #141414;
+    }
+
+    .post-content .wp-block-table::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+    }
+
     .post-content table {
-        @apply w-full border-collapse bg-brand-darkgrey;
+        @apply w-full border-collapse text-left text-[0.9375rem] leading-snug;
     }
 
+    .post-content th,
     .post-content td {
-        @apply border-t border-brand-button p-4;
+        @apply px-4 py-3 align-top;
     }
 
-    .post-content tr > td:first-child {
-        @apply bg-brand-solidgrey;
+    /* Reset WP core table-block borders (1px on every cell) */
+    .post-content .wp-block-table th,
+    .post-content .wp-block-table td {
+        border-width: 0;
     }
 
-    .post-content tr:first-of-type td {
-        @apply bg-brand-red;
+    /* WP core draws 3px currentColor lines under <thead> / over <tfoot> */
+    .post-content .wp-block-table thead {
+        border-bottom: 0;
+    }
+
+    .post-content .wp-block-table tfoot {
+        border-top: 0;
+    }
+
+    /* Header: proper <thead><th>, or (older posts) the first <td> row of a table without <thead> */
+    .post-content.post-content thead th,
+    .post-content.post-content table:not(:has(thead)) tbody tr:first-child td {
+        @apply whitespace-nowrap text-xs font-bold uppercase tracking-wider text-white;
+        background-color: #121212;
+        border-top: 3px solid theme('colors.brand.red');
+        border-bottom: 1px solid theme('colors.brand.button');
+    }
+
+    /* Body rows: solid colours (not translucent) so the pinned first column can match its row exactly */
+    .post-content tbody tr {
+        --row-bg: #202020;
+    }
+
+    .post-content tbody tr:nth-child(even) {
+        --row-bg: #262626;
+    }
+
+    .post-content tbody tr:hover {
+        --row-bg: #303030;
+    }
+
+    .post-content.post-content tbody td {
+        @apply border-t border-brand-button/40;
+        background-color: var(--row-bg);
+    }
+
+    /* First column = row label: same background as the row, set apart by weight */
+    .post-content tbody td:first-child {
+        @apply font-semibold text-white;
+    }
+
+    /* Keep the label column readable while scrolling sideways on phones */
+    @media (max-width: 767px) {
+        .post-content th:first-child,
+        .post-content td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 7.5rem;
+        }
+        .post-content th,
+        .post-content td {
+            @apply px-3 py-2.5;
+            min-width: 6.5rem;
+        }
+        /* WP sets table-layout:fixed, which squeezes columns; let them keep a readable width and scroll */
+        .post-content .wp-block-table table.has-fixed-layout,
+        .post-content table {
+            table-layout: auto;
+        }
+    }
+
+    .post-content figcaption {
+        @apply px-4 py-2 text-sm text-brand-lightgrey;
     }
 }

@@ -2226,28 +2226,146 @@ video {
   text-decoration-line: underline;
 }
 
+/* Tables (Gutenberg: figure.wp-block-table > table > thead/tbody) */
+
+.post-content .wp-block-table {
+  overflow-x: auto;
+  border-bottom-right-radius: 2rem;
+  border-width: 1px;
+  border-color: rgb(80 80 80 / 0.6);
+  --tw-bg-opacity: 1;
+  background-color: rgb(32 32 32 / var(--tw-bg-opacity));
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #333 #141414;
+}
+
+.post-content .wp-block-table::-webkit-scrollbar {
+        height: 8px;
+    }
+
+.post-content .wp-block-table::-webkit-scrollbar-track {
+        background: #141414;
+    }
+
+.post-content .wp-block-table::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+    }
+
 .post-content table {
   width: 100%;
   border-collapse: collapse;
-  --tw-bg-opacity: 1;
-  background-color: rgb(32 32 32 / var(--tw-bg-opacity));
+  text-align: left;
+  font-size: 0.9375rem;
+  line-height: 1.375;
 }
 
-.post-content td {
+.post-content th,
+    .post-content td {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  vertical-align: top;
+}
+
+/* Reset WP core table-block borders (1px on every cell) */
+
+.post-content .wp-block-table th,
+    .post-content .wp-block-table td {
+        border-width: 0;
+    }
+
+/* WP core draws 3px currentColor lines under <thead> / over <tfoot> */
+
+.post-content .wp-block-table thead {
+        border-bottom: 0;
+    }
+
+.post-content .wp-block-table tfoot {
+        border-top: 0;
+    }
+
+/* Header: proper <thead><th>, or (older posts) the first <td> row of a table without <thead> */
+
+.post-content.post-content thead th,
+    .post-content.post-content table:not(:has(thead)) tbody tr:first-child td {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity));
+        background-color: #121212;
+        border-top: 3px solid #FE3652;
+        border-bottom: 1px solid #505050;
+}
+
+/* Body rows: solid colours (not translucent) so the pinned first column can match its row exactly */
+
+.post-content tbody tr {
+        --row-bg: #202020;
+    }
+
+.post-content tbody tr:nth-child(even) {
+        --row-bg: #262626;
+    }
+
+.post-content tbody tr:hover {
+        --row-bg: #303030;
+    }
+
+.post-content.post-content tbody td {
   border-top-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(80 80 80 / var(--tw-border-opacity));
-  padding: 1rem;
+  border-color: rgb(80 80 80 / 0.4);
+        background-color: var(--row-bg);
 }
 
-.post-content tr > td:first-child {
-  --tw-bg-opacity: 1;
-  background-color: rgb(28 28 28 / var(--tw-bg-opacity));
+/* First column = row label: same background as the row, set apart by weight */
+
+.post-content tbody td:first-child {
+  font-weight: 600;
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity));
 }
 
-.post-content tr:first-of-type td {
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 54 82 / var(--tw-bg-opacity));
+/* Keep the label column readable while scrolling sideways on phones */
+
+@media (max-width: 767px) {
+        .post-content th:first-child,
+        .post-content td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 7.5rem;
+        }
+        .post-content th,
+        .post-content td {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+            min-width: 6.5rem;
+  }
+        /* WP sets table-layout:fixed, which squeezes columns; let them keep a readable width and scroll */
+        .post-content .wp-block-table table.has-fixed-layout,
+        .post-content table {
+            table-layout: auto;
+        }
+    }
+
+.post-content figcaption {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(134 137 138 / var(--tw-text-opacity));
 }
 
 .placeholder\:text-brand-grey::-moz-placeholder {
