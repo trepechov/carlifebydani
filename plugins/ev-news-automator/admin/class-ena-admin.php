@@ -135,6 +135,11 @@ class ENA_Admin {
         $values['offtopic_blacklist'] = sanitize_textarea_field( $_POST['offtopic_blacklist'] ?? '' );
         $values['tag_descriptors']    = sanitize_textarea_field( $_POST['tag_descriptors'] ?? '' );
 
+        $mode = sanitize_text_field( $_POST['dedup_mode'] ?? 'filter' );
+        $values['dedup_mode']  = in_array( $mode, [ 'off', 'log', 'filter' ], true ) ? $mode : 'filter';
+        $dedup_model = sanitize_text_field( $_POST['dedup_model'] ?? '' );
+        $values['dedup_model'] = $dedup_model !== '' ? $dedup_model : 'openai/gpt-6-luna-pro';
+
         // Checkbox: absent from $_POST when unchecked, so its presence alone is the signal.
         $values['error_alert_enabled'] = isset( $_POST['error_alert_enabled'] );
 

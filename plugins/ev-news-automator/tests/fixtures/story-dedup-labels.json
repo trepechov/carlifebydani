@@ -1,0 +1,376 @@
+{
+ "note": "Hand-labelled 2026-12-17 on prod tabs 08.12/15.12/22.12. clusters = same specific event (each should keep exactly one). related = same topic/follow-up: a drop there is borderline, neither right nor wrong. Corrected 2026-12-19 after the first eval run, by reading the texts: C033 (title claims EU approval) added to the EU-approval cluster; B019+C036 (same China consumption-tax change) added as a cluster. 26 clusters, 33 redundant copies.",
+ "clusters": [
+  {
+   "story": "Tesla–SpaceX merger talks collapse",
+   "links": [
+    "https://eletric-vehicles.com/tesla/tesla-ends-spacex-merger-talks-over-valuation-shares-plunge/",
+    "https://www.arenaev.com/the_multitrilliondollar_tesla_and_spacex_wedding_is_off-news-6423.php",
+    "https://insideevs.com/news/817998/tesla-spacex-merger-dead-sec/"
+   ],
+   "ids": [
+    "A023",
+    "A028",
+    "A036"
+   ]
+  },
+  {
+   "story": "Lucid Gravity GT-S first drives / launch",
+   "links": [
+    "https://electrek.co/2026/12/07/first-drive-lucids-1070hp-gravity-gt-s-is-a-gorgeous-supercar-family-hauler/",
+    "https://www.slashgear.com/2336606/2027-lucid-gravity-gt-s-first-drive/",
+    "https://insideevs.com/reviews/817935/lucid-gravity-gts-touring-review/"
+   ],
+   "ids": [
+    "A020",
+    "A021",
+    "A051"
+   ]
+  },
+  {
+   "story": "Audi E7X Level 3 in China",
+   "links": [
+    "https://eletric-vehicles.com/vw-group/audi/audi-e7x-wins-level-3-road-test-permit-in-china-a-first-for-the-brand/",
+    "https://www.arenaev.com/audi_starts_level_3_autonomous_driving_testing_in_shanghai__on_its_e7x_allelectric_suv-news-6422.php"
+   ],
+   "ids": [
+    "A012",
+    "A041"
+   ]
+  },
+  {
+   "story": "BYD Flash/Megawatt charging at -22°F",
+   "links": [
+    "https://insideevs.com/news/817950/byd-flash-charger-freezing-cold-real-world-test/",
+    "https://electrek.co/2026/12/07/byd-proves-flash-charging-game-changer-22-f-video/"
+   ],
+   "ids": [
+    "A003",
+    "A031"
+   ]
+  },
+  {
+   "story": "Factorial adds 6th OEM to Solstice",
+   "links": [
+    "https://www.arenaev.com/factorial_energy_adds_a_sixth_automotive_giant_to_its_solstice_solidstate_battery_roster-news-6419.php",
+    "https://chargedevs.com/newswire/factorial-signs-development-agreement-with-global-automaker-to-advance-its-solid-state-battery-technology/"
+   ],
+   "ids": [
+    "A073",
+    "A050"
+   ]
+  },
+  {
+   "story": "GM brake-heat cabin heating patent",
+   "links": [
+    "https://electrek.co/2026/12/06/new-gm-patent-extends-winter-range-by-using-brakes-to-heat-the-cabin/",
+    "https://insideevs.com/news/817983/gm-ev-brake-heat-recovery/"
+   ],
+   "ids": [
+    "A008",
+    "A015"
+   ]
+  },
+  {
+   "story": "Tesla HW3 -> FSD transfer discount",
+   "links": [
+    "https://eletric-vehicles.com/tesla/tesla-hardware-3-owners-may-move-fsd-to-new-cars-at-a-discount-musk-says/",
+    "https://www.arenaev.com/elon_musk_dangles_a_new_tesla_discount_in_front_of_hw3_owners-news-6416.php"
+   ],
+   "ids": [
+    "A092",
+    "A098"
+   ]
+  },
+  {
+   "story": "Tesla FSD China launch incidents",
+   "links": [
+    "https://eletric-vehicles.com/tesla/tesla-fsd-runs-red-light-scrapes-guardrail-in-first-china-tests/",
+    "https://electrek.co/2026/12/07/tesla-fsd-china-debut-pillars-red-lights-lawyers/",
+    "https://www.slashgear.com/2344532/tesla-full-self-driving-china-launch-crashes/"
+   ],
+   "ids": [
+    "A018",
+    "A047",
+    "B059"
+   ]
+  },
+  {
+   "story": "Tesla FSD EU approval vote",
+   "links": [
+    "https://www.arenaev.com/eu_countries_vote_to_approve_tesla_assisted_driving_across_the_bloc-news-6443.php",
+    "https://eletric-vehicles.com/tesla/tesla-fsd-eu-vote-sheet-points-to-romania-as-lone-abstainer/",
+    "https://thedriven.io/2026/12/16/tesla-shows-its-fsd-supervised-software-in-china-gets-qualified-approval-in-eu/?utm_source=rss&utm_medium=rss&utm_campaign=tesla-shows-its-fsd-supervised-software-in-china-gets-qualified-approval-in-eu"
+   ],
+   "ids": [
+    "C034",
+    "C081",
+    "C033"
+   ]
+  },
+  {
+   "story": "Tesla driverless-testing permit California",
+   "links": [
+    "https://electrek.co/2026/12/16/tesla-california-driverless-testing-permit/",
+    "https://eletric-vehicles.com/tesla/tesla-seeks-california-permit-to-test-robotaxis-without-drivers-report/",
+    "https://insideevs.com/news/819105/tesla-robotaxi-california-driverless-permit/"
+   ],
+   "ids": [
+    "C041",
+    "C042",
+    "C072"
+   ]
+  },
+  {
+   "story": "Tesla Model Y L US price $63,990",
+   "links": [
+    "https://eletric-vehicles.com/tesla/tesla-model-y-l-price-rises-2000-to-63990-new-orders-due-in-spring/",
+    "https://electrek.co/2026/12/14/tesla-model-y-l-price-64000-wait-spring-2027/"
+   ],
+   "ids": [
+    "A068",
+    "B048"
+   ]
+  },
+  {
+   "story": "TÜV report: Model 3/Y worst",
+   "links": [
+    "https://www.slashgear.com/2339372/tesla-model-y-tuv-reliability-report-low-ranking/",
+    "https://insideevs.com/news/818715/tuv-report-2027-tesla-bottom-list/"
+   ],
+   "ids": [
+    "B002",
+    "B032"
+   ]
+  },
+  {
+   "story": "Lucid Air recall 27,826",
+   "links": [
+    "https://insideevs.com/news/818686/lucid-air-airbag-recall/",
+    "https://electrek.co/2026/12/14/lucid-lcid-recalls-nearly-28000-air-evs-software-update-wont-fix-this-one/",
+    "https://eletric-vehicles.com/lucid/lucid-files-largest-u-s-recall-to-date-covering-27800-air-sedans/"
+   ],
+   "ids": [
+    "B007",
+    "B037",
+    "B084"
+   ]
+  },
+  {
+   "story": "Rivian D2 robotaxi / Autonomy Day",
+   "links": [
+    "https://insideevs.com/news/818636/rivian-autonomy-day-all-announcements/",
+    "https://www.arenaev.com/rivians_d2_robotaxi_and_point_to_point_software_put_real_pressure_on_tesla-news-6433.php"
+   ],
+   "ids": [
+    "B069",
+    "B087"
+   ]
+  },
+  {
+   "story": "Rivian Point-to-Point rollout",
+   "links": [
+    "https://insideevs.com/news/819135/rivian-point-to-point-launch/",
+    "https://eletric-vehicles.com/rivian/rivian-starts-point-to-point-rollout-to-select-owners-in-california-and-florida/"
+   ],
+   "ids": [
+    "C030",
+    "C090"
+   ]
+  },
+  {
+   "story": "Nio–Chery–JAC joint venture",
+   "links": [
+    "https://eletric-vehicles.com/nio/nios-venture-with-chery-and-jac-follows-january-pact-leaves-15-unnamed/",
+    "https://eletric-vehicles.com/nio/nio-and-chery-to-form-ev-joint-venture-with-jac-china-filing-shows/"
+   ],
+   "ids": [
+    "B070",
+    "B083"
+   ]
+  },
+  {
+   "story": "BYD first Flash charger UK (Manchester)",
+   "links": [
+    "https://eletric-vehicles.com/byd/byd-brings-1500-kilowatt-flash-charging-to-uk-starting-in-manchester/",
+    "https://electrek.co/2026/12/14/byd-5-minute-ev-chargers-are-coming-to-the-uk/"
+   ],
+   "ids": [
+    "B022",
+    "C100"
+   ]
+  },
+  {
+   "story": "Mercedes GLC EV InsideEVs Editors' Choice",
+   "links": [
+    "https://insideevs.com/features/818946/2027-mercedes-glc-electric-editors-choice/",
+    "https://insideevs.com/news/818946/2027-mercedes-glc-electric-editors-choice/"
+   ],
+   "ids": [
+    "C032",
+    "C048"
+   ]
+  },
+  {
+   "story": "Mercedes-AMG GLC 53 reveal",
+   "links": [
+    "https://thedriven.io/2026/12/17/mercedes-amg-unveils-glc-53-electric-performance-suv/?utm_source=rss&utm_medium=rss&utm_campaign=mercedes-amg-unveils-glc-53-electric-performance-suv",
+    "https://insideevs.com/news/819016/mercedes-amg-glc-53-two-gears-official-specs-range/",
+    "https://www.arenaev.com/electric_mercedesamg_glc_53_gets_fake_gears_from_amg_c53_adds_a_steep_suv_premium-news-6442.php"
+   ],
+   "ids": [
+    "C028",
+    "C038",
+    "C039"
+   ]
+  },
+  {
+   "story": "BMW iX3 100,000th built (Debrecen)",
+   "links": [
+    "https://insideevs.com/news/819055/bmw-ix3-100000-units-built/",
+    "https://eletric-vehicles.com/bmw/bmw-ix3-hits-100000-units-at-plant-supplying-u-s-buyers/",
+    "https://electrek.co/2026/12/16/bmw-cant-build-new-ix3-fast-enough-after-record-start/"
+   ],
+   "ids": [
+    "C054",
+    "C060",
+    "C082"
+   ]
+  },
+  {
+   "story": "BMW iX3 InsideEVs Editors' Choice",
+   "links": [
+    "https://insideevs.com/features/818981/insideevs-editors-choice/",
+    "https://insideevs.com/features/818965/bmw-ix3-editors-choice/"
+   ],
+   "ids": [
+    "C075",
+    "C088"
+   ]
+  },
+  {
+   "story": "Denza Z Nürburgring record",
+   "links": [
+    "https://eletric-vehicles.com/byd/denza/denza-z-takes-nurburgring-ev-crown-from-porsche-taycan-by-4-6-seconds/",
+    "https://electrek.co/2026/12/17/byd-denza-z-nurburgring-production-ev-record-porsche/"
+   ],
+   "ids": [
+    "C004",
+    "C017"
+   ]
+  },
+  {
+   "story": "Lucid comms chief Nick Twork leaves",
+   "links": [
+    "https://eletric-vehicles.com/lucid/lucids-departing-communications-chief-joins-university-of-michigan/",
+    "https://eletric-vehicles.com/lucid/lucid-communications-chief-leaves-five-months-after-c-suite-promotion/"
+   ],
+   "ids": [
+    "C014",
+    "C069"
+   ]
+  },
+  {
+   "story": "Polestar 4 review (The Driven x2)",
+   "links": [
+    "https://thedriven.io/2026/12/11/polestar-4-suv-more-practical-same-price-and-a-rear-window-video/?utm_source=rss&utm_medium=rss&utm_campaign=polestar-4-suv-more-practical-same-price-and-a-rear-window-video",
+    "https://thedriven.io/2026/12/17/polestar-4-suv-review-has-polestar-just-made-its-most-compelling-electric-car/?utm_source=rss&utm_medium=rss&utm_campaign=polestar-4-suv-review-has-polestar-just-made-its-most-compelling-electric-car"
+   ],
+   "ids": [
+    "B089",
+    "C068"
+   ]
+  },
+  {
+   "story": "China moves car consumption tax to point of sale",
+   "ids": [
+    "B019",
+    "C036"
+   ],
+   "links": [
+    "https://eletric-vehicles.com/general/chinese-ev-stocks-rise-amid-shift-of-car-tax-to-point-of-sale/",
+    "https://eletric-vehicles.com/nio/nio-xpeng-byd-keep-ev-tax-edge-as-china-moves-car-tax-to-dealers-bocom/"
+   ]
+  }
+ ],
+ "related": [
+  [
+   "A023",
+   "A028",
+   "A036",
+   "A017"
+  ],
+  [
+   "A020",
+   "A021",
+   "A051"
+  ],
+  [
+   "A018",
+   "A047",
+   "B059",
+   "A078"
+  ],
+  [
+   "C034",
+   "C081",
+   "B081"
+  ],
+  [
+   "B007",
+   "B037",
+   "B084",
+   "B006"
+  ],
+  [
+   "B069",
+   "B087",
+   "B012",
+   "B093"
+  ],
+  [
+   "C030",
+   "C090",
+   "C077"
+  ],
+  [
+   "A032",
+   "B053",
+   "C022"
+  ],
+  [
+   "A079",
+   "A022"
+  ],
+  [
+   "B014",
+   "B043"
+  ],
+  [
+   "A063",
+   "B095"
+  ],
+  [
+   "A039",
+   "B101"
+  ],
+  [
+   "B005",
+   "C093"
+  ],
+  [
+   "A030",
+   "B061"
+  ],
+  [
+   "C054",
+   "C060",
+   "C082"
+  ],
+  [
+   "A092",
+   "A098",
+   "A061"
+  ]
+ ]
+}

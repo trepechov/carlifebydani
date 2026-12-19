@@ -178,6 +178,28 @@
             </tr>
         </table>
 
+        <h2>Duplicate stories</h2>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row"><label for="dedup_mode">Same-story filter</label></th>
+                <td>
+                    <select name="dedup_mode" id="dedup_mode">
+                        <?php foreach ( [ 'filter' => 'On — skip repeats', 'log' => 'Log only (decide and record, drop nothing)', 'off' => 'Off' ] as $v => $label ) : ?>
+                            <option value="<?php echo esc_attr( $v ); ?>" <?php selected( $settings->get( 'dedup_mode' ), $v ); ?>><?php echo esc_html( $label ); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p class="description">Before analysis, a new article that covers the same event as one already in the recent tabs (or as another new article) is not added. Skipped articles are listed on the Dashboard with an “Add anyway” button. Past rows are never touched. If the check fails, everything is added as before.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="dedup_model">Filter model</label></th>
+                <td>
+                    <input type="text" name="dedup_model" id="dedup_model" class="regular-text" value="<?php echo esc_attr( $settings->get( 'dedup_model' ) ); ?>">
+                    <p class="description">OpenRouter model for the same-story check (separate from the summary model). Needs a capable model — small ones return no matches on large batches.</p>
+                </td>
+            </tr>
+        </table>
+
         <h2>Article Analysis</h2>
         <p class="description" style="max-width:60em;">
             Each article is analysed once (in the same OpenRouter call that writes the Bulgarian title &amp;

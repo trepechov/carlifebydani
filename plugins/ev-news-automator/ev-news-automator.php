@@ -2,14 +2,14 @@
 /**
  * Plugin Name: EV News Automator
  * Description: Automated Bulgarian EV news collection, summarization, and podcast script generation.
- * Version: 1.4.1
+ * Version: 1.5.0
  * Author: Car Life by Dani
  * Text Domain: ev-news-automator
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'ENA_VERSION',          '1.4.1' );
+define( 'ENA_VERSION',          '1.5.0' );
 define( 'ENA_PLUGIN_FILE',      __FILE__ );
 define( 'ENA_PLUGIN_DIR',       plugin_dir_path( __FILE__ ) );
 define( 'ENA_PLUGIN_URL',       plugin_dir_url( __FILE__ ) );
@@ -37,6 +37,7 @@ require_once ENA_PLUGIN_DIR . 'includes/class-ena-analytics.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-votes.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-docs.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-openrouter.php';
+require_once ENA_PLUGIN_DIR . 'includes/class-ena-story-dedup.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-scraper.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-collector.php';
 require_once ENA_PLUGIN_DIR . 'includes/class-ena-sync.php';

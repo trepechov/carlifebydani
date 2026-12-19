@@ -124,6 +124,33 @@ class ENA_OpenRouter {
     }
 
     /**
+     * Same-story filter, step 1: one batched call listing candidates vs existing articles
+     * (prompts/story-dedup.md). Returns the decoded {"matches":[…]} or null when the call failed or the
+     * reply was unusable — the caller treats null as "no decision" (fail open).
+     */
+    public function dedup_match( string $user_message, string $model ): ?array {
+        $system = self::read_prompt_file( 'story-dedup.md' );
+        if ( $system === null ) {
+            $this->logger->step( 'prompt_file', 'warn', 'prompts/story-dedup.md missing or empty — same-story filter skipped' );
+            return null;
+        }
+        $raw = $this->chat( $system, $user_message, [ 'temperature' => 0, 'max_tokens' => 12000, 'model' => $model ], 'dedup' );
+        if ( is_wp_error( $raw ) ) {
+            $this->logger->step( 'story_dedup', 'warn', 'match call error: ' . $raw->get_error_message() );
+            return null;
+        }
+        return ENA_Story_Dedup::parse_json( $raw );
+    }
+
+    /** Same-story filter, step 2: narrow check of one proposed pair (prompts/story-dedup-verify.md). Null = no answer. */
+    public function dedup_verify( string $user_message, string $model ): ?array {
+        $system = self::read_prompt_file( 'story-dedup-verify.md' );
+        if ( $system === null ) return null;
+        $raw = $this->chat( $system, $user_message, [ 'temperature' => 0, 'max_tokens' => 500, 'model' => $model ], 'dedup' );
+        return is_wp_error( $raw ) ? null : ENA_Story_Dedup::parse_json( $raw );
+    }
+
+    /**
      * Read a prompt file from prompts/, strip its HTML comments (human notes) and inline the shared
      * AEO rules. Returns null (and logs a warning) when the file is missing/unreadable/empty.
      */

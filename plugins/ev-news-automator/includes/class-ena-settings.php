@@ -32,6 +32,9 @@ class ENA_Settings {
             'collection_time'       => '09:00',
             'article_age_limit'     => '1d',
             'sources'               => '',
+            // Same-story filter (ENA_Story_Dedup): off | log (decide + record, drop nothing) | filter.
+            'dedup_mode'            => 'filter',
+            'dedup_model'           => 'openai/gpt-6-luna-pro',
             // Emails the site admin (get_option('admin_email')) whenever
             // ENA_Logger::log_error() fires, with the run's full transcript
             // attached for debugging — see ENA_Logger::maybe_email_alert().

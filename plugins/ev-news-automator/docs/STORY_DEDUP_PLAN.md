@@ -1,154 +1,137 @@
-# Same-story deduplication — plan proposal
+# Same-story filter at ingestion — plan
 
-Status: **proposal** (2026-10-14). Not started.
+Status: **IMPLEMENTED 2026-12-19 as plugin 1.5.0 (uncommitted, undeployed)**; default `dedup_mode` = filter.
 
-## Problem
+What shipped (differs from the plan below): `includes/class-ena-story-dedup.php` (+ `ENA_OpenRouter::dedup_match/dedup_verify`,
+`ENA_Sheets::recent_rows`), table `ena_dup_skips`, settings `dedup_mode` (off/log/filter) and `dedup_model`
+(default `openai/gpt-6-luna-pro`, separate from the summary model because gpt-5-nano returns no matches), a
+**second per-pair verifier call** (`prompts/story-dedup-verify.md`: a pair is dropped only if the verifier confirms it),
+candidates chunked at 40 per call, dashboard list "Skipped duplicate stories" with **Add anyway**.
 
-`ENA_Collector::run()` dedups by **exact URL** only (`existing_urls()`, now across the 3 newest tabs —
-see the rollover fix). When several outlets report the same event, each URL is new, `analyze()`
-writes a fresh Bulgarian title/summary for each, and the feed shows the same news 2–4 times.
+Step-0 eval (tests/test-08, 300 labelled rows, 3-day window): Opus one-call 59-61% precision / 65-71% recall
+(fails gate); + strict verifier 100% / 52%; Sonnet + relaxed verifier 100% precision (0 false drops) / 33% recall with
+one failed batch. Shipped anyway on the owner's decision: a missed duplicate costs one extra row, a false drop is the
+only real harm, and precision held at 100%. Recall is the thing to tune from real `ena_dup_skips` / run-log data.
+Model comparison (same replay, relaxed verifier, all 0 false drops): Sonnet 5.5 33% recall, openai/gpt-6-luna 58%,
+**openai/gpt-6-luna-pro 67% (chosen default)**; luna/luna-pro cost $0.10/$0.50 per M tokens, far below Sonnet.
+Known limits: 3-day window caps recall near 91%; Sonnet first stage is cautious (more eager first-stage prompt is the
+obvious next tweak, the verifier already guards precision).
 
-Evidence from the production sheet, tab `20.10.2026` (100 rows, by hand):
+## Goal
 
-| Story | Copies | Sources |
-|---|---|---|
-| XPeng G9L launches in Europe | 3 | eletric-vehicles, thedriven, arenaev |
-| Cheaper VW ID. Buzz | 3 | thedriven, electrek, insideevs |
-| Smart #2 debut | 3 | electrek, arenaev, insideevs |
-| BYD Atto 8 7-seat SUV in Europe | 3 | electrek, arenaev, insideevs |
-| Peugeot concepts (208 / RCZ / E-T16) | 3 | insideevs ×2, arenaev |
-| Tesla stops Model 3 orders in Canada | 2 | eletric-vehicles, electrek (identical BG title) |
-| Doug Field → Mind Robotics | 2 | eletric-vehicles, electrek |
-| Fiat Multipla returns | 2 | arenaev, insideevs |
+When the collector finds an article that is the same story as one **already in the recent tabs** (or
+as another article in the same batch), it is **not added**. Forward-looking only: existing sheet
+rows and old tabs are never touched, there is no new sheet column, and the feed/sync/podcast code is
+unchanged.
 
-That is about **11 redundant cards out of 100**, roughly 10%. `06.10.2026` shows the same pattern
-(Lucid Cosmos testing, Tesla fan patent, Musk on Robotaxi).
+## Evidence (read-only sample)
 
-## Why the existing tags are not enough on their own
+Hand-clustered the last 3 prod tabs (08.12, 15.12, 22.12): 31 of 300 articles (10.3%) were a repeat
+of a story already present; 24 stories, 8 of them 3×. 4 of the 24 re-appeared 3–9 days later in the
+next tab. Full list: `reports/ev-news/2026-12-17-duplicate-analysis.md`. That list doubles as the
+answer key for the step-0 eval below (used for testing only, nothing is written back).
 
-I tested a deterministic rule on the last three tabs: ≥2 shared brand/model tags and pub_date within
-2 days.
+Why not a rule: a tag-overlap rule measured ~50% precision (three different Rivian R2 stories share
+tags) and misses untagged or inconsistently tagged rows. "Same event" needs an LLM judgement.
 
-- **Precision about 50%.** It flags distinct stories that share a model: three different Rivian R2
-  stories (sales, seat fans, second shift), Tesla Model 3 price vs range update, and Model Y rescue
-  vs Robotaxi probe.
-- **Misses about 40%.** Tags are missing (Fiat Multipla and Peugeot rows have empty tags) or
-  inconsistent (`Ривиан` vs `Rivian`, `VW` vs `Volkswagen`, `#2` vs `Smart #2`, `SUV` vs `Atto 8`).
-
-So "same entities" does not mean "same event". The decision needs semantic judgment. Tags are still
-useful as a hint, and as a cheap fallback when the LLM call fails.
-
-## Options considered
-
-| | Approach | Verdict |
-|---|---|---|
-| A | Tag/title similarity rule only (no LLM) | Cheap, but the measured ~50% precision would hide real stories. Rejected as the decider. |
-| B | Add a `story_key` field to `analyze()` and match on it | Each article is analysed alone, so the model invents keys inconsistently. Rejected. |
-| C | Per-article "is this a duplicate of any of these candidates?" call | Accurate, but needs a candidate pre-filter (which has the recall problem above) and adds N calls per run. |
-| **D** | **One clustering call per run:** new rows + recent existing rows in, groups out | **Recommended.** Sees every title and summary at once, does not depend on tags, and costs one extra call per run. |
-
-## Recommended design (option D)
+## Design
 
 ### Where it plugs in
 
-`ENA_Collector::run()`, **after** the `analyze()` loop and **before** `append_rows()`. At that point
-we have the Bulgarian title, summary and tags for every new row, which is exactly what the
-comparison needs.
+`ENA_Collector::run()`, after URL dedup (`class-ena-collector.php`, the `dedupe` step) and **before**
+the `analyze()` loop:
 
 ```
-scrape → URL dedup → analyze() per article → [NEW] find_same_story() → build_row(+dup_of) → append
+scrape → URL dedup → [NEW] same-story filter → analyze() only the survivors → append
 ```
 
-`add_manual()` runs the same check against existing rows. For a manual add it **warns in the admin
-notice** ("looks like the same story as …") but does not block, because the editor chose the URL
-on purpose.
+Filtering before `analyze()` also saves the per-article page scrape and the big LLM call for the
+~10% that would be dropped.
 
-### The call
+### The check: one batched call per run
 
-New `ENA_OpenRouter::cluster_stories( array $new, array $existing ): array|WP_Error`, with the
-prompt in `prompts/story-dedup.md`, following the `analysis-system.md` pattern.
+New `ENA_OpenRouter::find_same_story( array $candidates, array $existing )`, prompt in
+`prompts/story-dedup.md` (same loading pattern as `analysis-system.md`).
 
-- **Input:** compact lines `id | source | pub_date | bg_title | first sentence of bg_summary | tags`
-  - `existing`: rows from the feed tab plus the collection tab (the same tab set as
-    `existing_urls()`), limited to pub_date within ±3 days of the new items. That is about
-    100–150 rows, roughly 10–15k input tokens.
-  - `new`: this run's analysed articles.
-- **Output:** `{"matches":[{"new":"n3","same_as":"e17","reason":"..."}]}`, where `same_as` is an
-  existing id or another new id.
-- **Rule in the prompt:** "same specific event or announcement". The same brand or model alone does
-  not count, and when unsure the answer is no. The Rivian R2 and Tesla Model 3 rows above go into
-  the prompt as negative examples.
-- Temperature 0. `reason` is logged per match, just as `topic_reason` is today.
+- **Candidates** (this run's new articles): `id | source | pub_date | original title | excerpt ≤200 chars`.
+- **Existing**: rows from the same 3 newest tabs `existing_urls()` already reads
+  (`recent_session_tabs()`), limited to `pub_date` within ±3 days of the candidates, capped ~150:
+  `id | source | pub_date | bg_title | first sentence of bg_summary`. Comparing an English title with a
+  Bulgarian one is fine for the model, and the numbers/names in titles carry the match.
+- **Output**: `{"matches":[{"id":"n3","same_as":"e17","reason":"…"}]}` where `same_as` is an existing
+  id or another candidate id.
+- **Prompt rule**: "same specific event or announcement". Same brand or model alone is not a match;
+  a follow-up or reaction (stock drop after the news) is not a match; **when unsure, no**.
+  Negative examples: the Rivian R2 stories, Tesla Model 3 price vs range.
+- Temperature 0. Skipped entirely when there are 0 candidates, or 0 existing + 1 candidate.
 
-### What happens to a duplicate (reversible, not dropped)
+### Which copy wins
 
-The row is still **appended**, with a new column **M `dup_of`** that holds the canonical row's
-**link**. It points to a link, not a row index, so `sort_by_upvotes()` and `trim_to_max()` cannot
-break the reference.
+- Existing row always wins over a candidate (first seen keeps its votes; nothing already live changes).
+- Within a batch, the earliest `pub_date` wins; a same-day tie goes to the earlier source in the
+  settings list. Only the winner continues to `analyze()`.
+- Not in v1: swapping in a "better" source later (the original press release over a rewrite).
 
-- **Canonical = the row already in the sheet** (first seen). It keeps its GA4 votes and clicks, so
-  vote integrity is not affected.
-- Within one batch, the earliest `published_at` becomes canonical.
-- `ENA_Sync` **skips** rows with a non-empty `dup_of` whose target is still present in the tab. If
-  the canonical row was trimmed away, the duplicate is shown again, so nothing gets orphaned.
-- The editor can undo a false merge by clearing the cell in the sheet, and the next sync shows the
-  row again.
-- Podcast doc (`ENA_Podcast`): duplicates are skipped as main items, and their sources can be
-  listed under the canonical one as "Също: arenaev.com, insideevs.com".
+### Dropped means remembered, not forgotten
+
+A dropped article is not in the sheet, so on the next run its URL is "new" again and would be
+re-judged every run. That wastes calls and can flip-flop (dropped at 10:00, added at 11:00 when the
+candidate set differs). So every decision is stored:
+
+- Small table `{prefix}ena_dup_skips` (`url`, `same_as_link`, `reason`, `source`, `decided_at`),
+  created the way `ENA_Votes` creates `ena_votes`. Pruned after ~7 days (older than the article age
+  cutoff, so it can never come back anyway).
+- `run()` treats these URLs like `existing_urls()`: skipped before the LLM call.
+- It is also the **audit trail**: the admin page lists what was filtered, which story it matched and
+  why, and offers **"Add anyway"** (force-appends that URL, removes it from the skip table).
+  This is the undo for a false match, since nothing is written to the sheet.
 
 ### Failure mode: fail open
 
-If the clustering call fails (429, parse error, missing key), log a `warn` and append every row with
-an empty `dup_of`, which is the same as today. The call never blocks collection.
+Call fails (429, parse error, missing key) or returns invalid ids → log a `warn`, add every candidate
+as today. Never blocks collection. Ids that do not exist, self-matches and cycles are dropped during
+validation.
 
-### Rollout (same approach as v1.2.0 off-topic)
+### Manual add
 
-1. **Observation:** fill column M only; the feed is unchanged. Review about 1–2 weeks of matches in
-   the sheet.
-2. **Enforce:** a settings toggle `hide_duplicate_stories` makes `ENA_Sync` hide them.
-3. *(Optional)* The feed card shows "+2 източника" with the alternative source links. This is the
-   user-facing benefit of keeping the duplicate rows instead of dropping them.
+`add_manual()` runs the same check against the recent tabs and shows an admin **warning**
+("looks like the same story as …") but still adds the row: the editor chose that URL on purpose.
 
-### Small win with no dependencies
+### Rollout
 
-Add a line to `analysis-system.md` to keep brand tags canonical in Latin script (`Rivian`, not
-`Ривиан`; `Volkswagen`, not `VW`). This improves the tags for every consumer and the dedup hints.
-It is one prompt line and goes through the existing test-06 gate.
+1. **Dry run** (setting `dedup_mode = log`): decisions are written to the skip table and the run log,
+   but every article is still added. Review ~1 week of matches.
+2. **Enforce** (`dedup_mode = filter`): matches are dropped. `off` keeps today's behaviour.
 
-## Implementation steps & effort
+## Implementation steps
 
 | # | Step | Files | Effort |
 |---|---|---|---|
-| 0 | **Offline eval first.** Label true pairs in the last 4–6 prod tabs, replay `cluster_stories()` over them, and measure precision and recall. Target: precision ≥95%, recall ≥80%. Same harness style as `tests/test-05`. | `tests/test-07-story-dedup.php`, `prompts/story-dedup.md` | 0.5–1 d |
-| 1 | `cluster_stories()` + prompt loading + JSON parse/validate (ids must exist; drop self-matches and cycles) | `class-ena-openrouter.php` | 0.5 d |
-| 2 | Collector integration: build candidate set, call, map to `dup_of`, logging, fail-open; manual-add warning | `class-ena-collector.php`, `class-ena-ajax.php` | 0.5 d |
-| 3 | Column M schema: `COLUMNS`, the `A:L`/`A1:L1` ranges, `array_slice(…,12)`, header backfill on existing tabs | `class-ena-sheets.php` | 0.25 d |
-| 4 | Sync hides dups behind a setting; podcast doc groups sources; admin setting + "How it works" text | `class-ena-sync.php`, `class-ena-podcast.php`, `class-ena-docs.php`, settings/admin views | 0.5 d |
-| 5 | *(optional)* "+N източника" on the feed card | `theme/template-parts/ev-news-feed/card.php`, CSS | 0.5 d |
+| 0 | **Offline eval.** Replay the filter over the last 4–6 prod tabs in chronological order against the labelled clusters; measure precision and recall. Also compare title+excerpt input against full BG summaries. Gate: precision ≥95%, recall ≥70% | `tests/test-07-story-dedup.php`, `prompts/story-dedup.md` | 0.5–1 d |
+| 1 | `find_same_story()` + prompt loading + JSON validation | `class-ena-openrouter.php` | 0.5 d |
+| 2 | Skip table: install, read/write, prune, admin list + "Add anyway" | new `class-ena-dup-skips.php`, `class-ena-ajax.php`, admin view | 0.75 d |
+| 3 | Collector integration: candidate/existing sets, winner rule, `dedup_mode`, logging, fail-open; manual-add warning | `class-ena-collector.php`, `class-ena-settings.php`, `class-ena-ajax.php` | 0.5 d |
+| 4 | Docs/"How it works" text, README, version bump | `class-ena-docs.php`, `README.md` | 0.25 d |
 
-**Total: about 2.5–3 days for steps 0–4, plus 0.5 d for the optional card UI.** Elapsed time is
-longer because of the 1–2 week observation phase.
+About **2–2.5 days** plus the 1-week dry run. No sheet schema change, so the `A:L` range sites,
+`ENA_Sync`, `ENA_Podcast` and the theme card are untouched.
 
-Running cost: one extra call per collection run, about 15k input and 0.5k output tokens. That is
-negligible next to the N `analyze()` calls the run already makes.
+Cost: one extra call per run with candidates, ~10–15k input tokens, minus the `analyze()` calls it
+saves on dropped articles.
 
 ## Risks
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| **False merge** hides a real, distinct story (e.g. two different Rivian R2 stories) | Medium | Medium | Step-0 precision gate, "unsure = no" rule, negative examples, observation phase, reversible column, `reason` logged |
-| Missed duplicates | Medium | Low | Nothing gets worse than today; tune the prompt using the observation data |
-| Column-M schema change breaks reads/appends (index-based `array_combine`) | Low | High | Pad short rows (already done), update every `A:L` site in one commit, run test-02 |
-| Extra call hits 429 and slows the run | Low | Low | Fail open; the call runs once, after the analyze loop |
-| Interplay with the freeze window / rollover (uncommitted `DEDUP_TAB_COUNT` fix) | Low | Medium | Reuse `recent_session_tabs()` for the candidate set; commit the rollover fix first |
-| Votes split across copies | n/a | n/a | Already avoided: the canonical row is the existing one, and hidden rows get no feed votes |
+| False match drops a real story | Medium | Medium | Step-0 precision gate, "unsure = no", dry-run week, audit list + "Add anyway" |
+| Thin input (HTML sources have a title only) lowers recall | Medium | Low | Nothing worse than today; step 0 shows if analyzing first is worth the extra cost |
+| Run order: `usort` recency and 429 early-stop interact with the filter | Low | Low | Filter runs before the loop; articles not attempted after a 429 are not recorded as skips |
+| Skip table grows | Low | Low | 7-day prune |
+| Interplay with the Tue 01:00 rollover | Low | Medium | Same 3-tab set as the rollover fix, so Monday's stories are already known |
 
-**Overall risk: low–medium.** The only change visible to users (hiding rows) is behind a toggle,
-comes after an observation phase, and is undone by clearing a sheet cell.
+## Decisions needed
 
-## Open questions
-
-1. When a duplicate comes from a **better** source (e.g. the original press release vs a re-write),
-   should the canonical row switch? Proposal: no for v1, because the first row holds the votes.
-2. Should duplicates from an **older** tab (last week's story re-reported) be hidden as well, or only
-   duplicates within the feed tab? Proposal: compare across the dedup tab set, ±3 days of pub_date.
+1. **Filter before `analyze()` (recommended) or after?** Before is cheaper and saves scrapes; after has
+   richer text (BG summary with numbers). Step 0 can measure both.
+2. **Window:** ±3 days of `pub_date` across the 3 newest tabs (catches the cross-tab repeats). OK?
+3. **Admin "Add anyway" list in v1**, or log-only? Recommended: in v1, it is the only undo.
