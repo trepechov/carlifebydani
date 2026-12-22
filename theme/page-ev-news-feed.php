@@ -15,6 +15,26 @@ if ( ! is_array( $articles ) ) {
     $articles = [];
 }
 
+// Re-apply the display order at render time. The snapshot is written by ENA_Sync at
+// collection time and pins "added today" rows on top; that pin is only valid for the
+// UTC day it was written. Without this, a snapshot written yesterday keeps its
+// zero-vote rows above voted ones for up to a full day after the "new" badge (which
+// is evaluated here, at render time) has already disappeared. Same rule as
+// ENA_Sync::run(): added today first, then upvote DESC → pub_date DESC → added_date DESC.
+$ena_today = gmdate( 'Y-m-d' );
+usort( $articles, function ( $a, $b ) use ( $ena_today ) {
+    $a_new = ( $a['added_date'] ?? '' ) === $ena_today;
+    $b_new = ( $b['added_date'] ?? '' ) === $ena_today;
+    if ( $a_new !== $b_new ) return $a_new ? -1 : 1;
+    $cmp = (int) ( $b['upvote'] ?? 0 ) <=> (int) ( $a['upvote'] ?? 0 );
+    if ( $cmp !== 0 ) return $cmp;
+    $a_pub = ! empty( $a['pub_date'] ) ? $a['pub_date'] : ( $a['added_date'] ?? '' );
+    $b_pub = ! empty( $b['pub_date'] ) ? $b['pub_date'] : ( $b['added_date'] ?? '' );
+    $cmp = strcmp( $b_pub, $a_pub );
+    if ( $cmp !== 0 ) return $cmp;
+    return strcmp( $b['added_date'] ?? '', $a['added_date'] ?? '' );
+} );
+
 $sync_status = get_option( 'ena_status_last_sync', [] );
 $sheet_name  = $sync_status['sheet_name'] ?? '';
 if ( ! $sheet_name && ! empty( $articles[0]['date'] ) ) {
