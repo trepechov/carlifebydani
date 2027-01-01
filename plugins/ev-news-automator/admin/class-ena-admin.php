@@ -103,7 +103,7 @@ class ENA_Admin {
             $values['openrouter_api_key'] = $submitted_key;
         }
 
-        $values['openrouter_model']     = sanitize_text_field( $_POST['openrouter_model'] ?? 'anthropic/claude-opus-4-8' );
+        $values['openrouter_model']     = sanitize_text_field( $_POST['openrouter_model'] ?? ENA_OpenRouter::DEFAULT_MODEL );
         $values['spreadsheet_id']       = sanitize_text_field( $_POST['spreadsheet_id'] ?? '' );
         $values['service_account_path'] = sanitize_text_field( $_POST['service_account_path'] ?? '' );
         $values['ga4_property_id']      = sanitize_text_field( $_POST['ga4_property_id'] ?? '' );

@@ -56,6 +56,7 @@
                 <td>
                     <input type="text" name="openrouter_model" id="openrouter_model"
                            value="<?php echo esc_attr( $settings->get( 'openrouter_model' ) ); ?>" class="regular-text">
+                    <p class="description">Only OpenAI Luna and nano models are allowed (for both model fields); anything else is replaced with <code><?php echo esc_html( ENA_OpenRouter::DEFAULT_MODEL ); ?></code>.</p>
                 </td>
             </tr>
             <tr>

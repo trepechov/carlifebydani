@@ -21,7 +21,7 @@ class ENA_Settings {
     public function defaults(): array {
         return [
             'openrouter_api_key'    => '',
-            'openrouter_model'      => 'anthropic/claude-opus-4-8',
+            'openrouter_model'      => ENA_OpenRouter::DEFAULT_MODEL,
             'spreadsheet_id'        => '',
             'service_account_path'  => '',
             'ga4_property_id'       => '',
