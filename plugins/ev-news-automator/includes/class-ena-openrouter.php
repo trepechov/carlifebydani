@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class ENA_OpenRouter {
 
     private const API_URL           = 'https://openrouter.ai/api/v1/chat/completions';
+    public const DEFAULT_MODEL      = 'openai/gpt-6-luna';
     private const KEY_INFO_URL      = 'https://openrouter.ai/api/v1/auth/key';
     private const USAGE_OPTION      = 'ena_openrouter_usage';
     private const DAILY_REQ_OPTION  = 'ena_openrouter_daily_requests';
@@ -400,9 +401,17 @@ class ENA_OpenRouter {
         ], false );
     }
 
+    /**
+     * Cost guard: only cheap OpenAI models (Luna / nano) may be billed. Anything else — a saved setting,
+     * a per-call override, a test argument — is replaced with DEFAULT_MODEL.
+     */
+    public static function allowed_model( string $model ): string {
+        return preg_match( '#^openai/gpt-[0-9.]+-(luna(-pro)?|nano)(:batch)?$#', $model ) ? $model : self::DEFAULT_MODEL;
+    }
+
     private function chat( string $system, string $user, array $opts = [], string $type = 'general' ): string|WP_Error {
         $api_key = $this->settings->get( 'openrouter_api_key' );
-        $model   = $this->settings->get( 'openrouter_model', 'anthropic/claude-opus-4-8' );
+        $model   = $this->settings->get( 'openrouter_model' );
 
         if ( empty( $api_key ) ) {
             return new WP_Error( 'openrouter_key', 'OpenRouter API key not configured' );
@@ -415,6 +424,11 @@ class ENA_OpenRouter {
                 [ 'role' => 'user',   'content' => $user ],
             ],
         ], $opts );
+
+        // Checked after the merge so a per-call 'model' in $opts cannot bypass it.
+        $requested     = (string) $body['model'];
+        $body['model'] = self::allowed_model( $requested );
+        if ( $body['model'] !== $requested ) error_log( "ENA: model '{$requested}' is not allowed, using {$body['model']}" );
 
         $headers = [
             'Authorization' => "Bearer {$api_key}",

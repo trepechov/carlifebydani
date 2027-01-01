@@ -13,8 +13,8 @@
  *           orig = candidates carry the page's original title + og:description (= filter BEFORE analyze()); fetched
  *                  once per URL and cached in tests/output/story-dedup-og-cache.json
  *   window  days of survivors shown as EXISTING (default 3)
- *   model   OpenRouter model id for this run only (default: the site's setting; the local site uses a small model
- *           that returns no matches on large batches, so pass the production model)
+ *   model   OpenRouter model id for this run only (default: the site's setting). Only OpenAI Luna / nano models are
+ *           allowed (ENA_OpenRouter::allowed_model); gpt-5-nano returns no matches on large batches.
  *   verify  1 = every pair the model proposes gets a second strict yes/no check (prompts/story-dedup-verify.md);
  *           only confirmed pairs are dropped
  *   days    replay only the last N publication days (0 = all) — for a cheap smoke run
@@ -139,7 +139,7 @@ $score = dedup_score( $dropped, $labels, $rows );
 $pct   = fn ( $x ) => sprintf( '%.0f%%', $x * 100 );
 
 $md  = "# Story-dedup eval — input={$input}, window={$window}d — " . gmdate( 'Y-m-d H:i' ) . " UTC\n\n";
-$md .= 'Model: ' . $plugin->settings->get( 'openrouter_model' ) . " · calls: {$calls}" . ( $verify ? " + {$vcalls} verify (vetoed {$vetoed})" : '' ) . " · errors: {$errors}" . ( $input === 'orig' ? " · og fallbacks to BG text: {$fallbacks}" : '' ) . "\n\n";
+$md .= 'Model: ' . ENA_OpenRouter::allowed_model( (string) $plugin->settings->get( 'openrouter_model' ) ) . " · calls: {$calls}" . ( $verify ? " + {$vcalls} verify (vetoed {$vetoed})" : '' ) . " · errors: {$errors}" . ( $input === 'orig' ? " · og fallbacks to BG text: {$fallbacks}" : '' ) . "\n\n";
 $md .= "| | |\n|---|---|\n| Dropped | " . count( $dropped ) . " |\n| True positives | {$score['tp']} |\n| False positives | {$score['fp']} |\n| Borderline (related, not scored) | {$score['borderline']} |\n"
      . "| Expected redundant copies | {$score['expected']} |\n| **Precision** | **" . $pct( $score['precision'] ) . "** (gate ≥95%) |\n| **Recall** | **" . $pct( $score['recall'] ) . "** (gate ≥70%) |\n\n";
 $md .= "## Drops\n\n| Kind | Dropped | Kept (canonical) | Reason |\n|---|---|---|---|\n";

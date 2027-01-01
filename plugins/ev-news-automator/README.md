@@ -63,7 +63,7 @@ ln -s /path/to/repo/theme carlifebydani
 | Field | Description |
 |---|---|
 | OpenRouter API Key | Secret key from openrouter.ai. Leave blank to keep the existing value. |
-| OpenRouter Model | Model identifier, e.g. `anthropic/claude-opus-4-8`. |
+| OpenRouter Model | Only OpenAI Luna and nano models; anything else is replaced with the default `openai/gpt-6-luna`. |
 | Google Spreadsheet ID | ID from the Sheet URL: `.../spreadsheets/d/{ID}/edit`. |
 | Drive Folder ID | Google Drive folder where podcast docs are created. |
 | Podcast Script Document ID | ID of the Google Doc the plugin appends podcast scripts to. Create the doc, share it with the service account as Editor, paste the ID here. |
